@@ -443,6 +443,7 @@
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
         <li>Netflix / other apps can't be embedded — that's a browser rule, not a choice.</li>
+        <li>Chat messages are kept for <b>24 hours</b> so you can catch up after a reload or a break — they are encrypted before they leave your phone, only the two of you can read them, and they delete themselves after a day.</li>
         <li>Your room code never leaves your browser unhashed; names are shown only inside your room.</li>
       </ul>
     </details>
@@ -588,10 +589,20 @@ function showPartner(){
 
 /* ---------- crypto: roomId + passkey -> peer id base ----------
    The passkey is part of the hash input, so an invite link (which
-   carries only the roomId) can never produce these peer IDs. */
+   carries only the roomId) can never produce these peer IDs.
+   The FULL 64-char digest doubles as the chat-storage room key,
+   and its raw bytes become the AES-GCM key for chat encryption —
+   a wrong-passkey client lands on a different storage key AND
+   holds a different crypto key, so it can see nothing. */
+let roomHashHex = null;   // full SHA-256 hex of the room (chat storage key)
+let chatKey = null;       // AES-GCM CryptoKey derived from the digest bytes
 async function hashRoom(rid, pass){
   const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("watchtogether::" + rid + "::" + (pass || "")));
   const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  roomHashHex = hex;
+  try {
+    chatKey = await crypto.subtle.importKey("raw", buf, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
+  } catch(e) { chatKey = null; }
   return "wt-" + hex.slice(0, 20);
 }
 
@@ -693,6 +704,7 @@ async function enterRoom(name, rid, pass, legacy){
   } catch(e){}
 
   baseId = await hashRoom(rid, pass);
+  startChatHistory();   // load the last 24h of chat + keep polling for more
   tryClaimSlot("a");
 }
 
@@ -1146,11 +1158,26 @@ els.syncBtn.addEventListener("click", () => {
 });
 
 /* ============================================================
-   TEXT CHAT — rides the same PeerJS data connection.
-   Fresh each session (no history). All rendering uses
-   textContent, never innerHTML, so names/text can't inject HTML.
+   TEXT CHAT — live over the same PeerJS data connection, plus a
+   24-hour encrypted history (see /api/chat):
+   - Every message gets a random id; rendering dedupes by id.
+   - On entering a room we fetch the stored history and render
+     it; a 30s poll merges anything new (e.g. a message sent
+     while the partner was away).
+   - Before storing, name+text are encrypted with AES-GCM under
+     a key derived from the room hash — the server only ever
+     holds ciphertext and the room's hash, never readable text.
+   - All storage fetches fail SILENTLY: on the GitHub Pages
+     mirror /api/chat doesn't exist, and live chat must keep
+     working exactly as before.
+   All rendering uses textContent, never innerHTML, so names and
+   text can't inject HTML.
    ============================================================ */
 let chatOpen = false;
+const chatIds = new Set();     // ids already rendered here
+const storedIds = new Set();   // ids believed to be in the 24h store
+let chatPollTimer = null;
+let chatHistoryLoaded = false;
 
 els.chatBtn.addEventListener("click", () => {
   chatOpen = !chatOpen;
@@ -1164,18 +1191,25 @@ els.chatBtn.addEventListener("click", () => {
 els.chatSendBtn.addEventListener("click", sendChat);
 els.chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
 
+function chatMsgId(){
+  const rnd = new Uint8Array(6);
+  crypto.getRandomValues(rnd);
+  return Date.now().toString(36) + [...rnd].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
 function sendChat(){
   const text = els.chatInput.value.trim();
   if (!text) return;
-  if (!connected) {
-    els.chatInput.value = "";
-    els.chatInput.placeholder = "Your partner isn't connected yet…";
-    setTimeout(() => { els.chatInput.placeholder = "Type a message…"; }, 2500);
-    return;
-  }
   const clean = text.slice(0, 500);
-  send({ t: "chat", name: myName, text: clean, ts: now() });
-  addChatMessage(myName, clean, true);
+  const id = chatMsgId();
+  const ts = now();
+  if (connected) send({ t: "chat", id: id, name: myName, text: clean, ts: ts });
+  addChatMessage(myName, clean, true, id);
+  chatStorePost(id, myName, clean, ts);   // kept 24h, even if the partner is away
+  if (!connected) {
+    els.chatInput.placeholder = "Partner isn't here yet — they'll see this when they join.";
+    setTimeout(() => { els.chatInput.placeholder = "Type a message…"; }, 3000);
+  }
   els.chatInput.value = "";
   els.chatInput.focus();
 }
@@ -1184,11 +1218,20 @@ function receiveChat(msg){
   const text = String(msg.text || "").slice(0, 500);
   if (!text) return;
   const name = String(msg.name || partnerName || "Partner").slice(0, 30);
-  addChatMessage(name, text, false);
+  const id = (typeof msg.id === "string" && msg.id) ? msg.id.slice(0, 40) : null;
+  if (id && chatIds.has(id)) return;   // already on screen (e.g. via history)
+  addChatMessage(name, text, false, id);
   if (!chatOpen) els.chatBadge.classList.remove("hidden");
+  // Backup-store it too: if the sender's own store failed (e.g. they
+  // are on the Pages mirror), our copy still saves the message.
+  if (id) chatStorePost(id, name, text, (typeof msg.ts === "number" ? msg.ts : now()));
 }
 
-function addChatMessage(name, text, own){
+function addChatMessage(name, text, own, id){
+  if (id) {
+    if (chatIds.has(id)) return false;
+    chatIds.add(id);
+  }
   const empty = els.chatList.querySelector(".emptychat");
   if (empty) empty.remove();
   const div = document.createElement("div");
@@ -1202,6 +1245,92 @@ function addChatMessage(name, text, own){
   div.appendChild(body);
   els.chatList.appendChild(div);
   els.chatList.scrollTop = els.chatList.scrollHeight;
+  return true;
+}
+
+/* ---------- 24h encrypted chat store (/api/chat) ---------- */
+function b64encode(bytes){
+  let s = "";
+  for (let i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s);
+}
+function b64decode(str){
+  const s = atob(str);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+/* Encrypt one {name, text} blob -> base64(iv + ciphertext). */
+async function chatEncrypt(name, text){
+  if (!chatKey) return null;
+  try {
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const data = new TextEncoder().encode(JSON.stringify({ n: name, x: text }));
+    const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, chatKey, data));
+    const blob = new Uint8Array(iv.length + ct.length);
+    blob.set(iv, 0);
+    blob.set(ct, iv.length);
+    return b64encode(blob);
+  } catch(e) { return null; }
+}
+async function chatDecrypt(b64){
+  if (!chatKey || typeof b64 !== "string") return null;
+  try {
+    const blob = b64decode(b64);
+    if (blob.length < 13) return null;
+    const pt = await crypto.subtle.decrypt(
+      { name: "AES-GCM", iv: blob.slice(0, 12) }, chatKey, blob.slice(12));
+    const obj = JSON.parse(new TextDecoder().decode(pt));
+    return { name: String(obj.n || ""), text: String(obj.x || "") };
+  } catch(e) { return null; }   // wrong key / corrupt entry -> invisible to us
+}
+
+async function chatStorePost(id, name, text, ts){
+  if (!roomHashHex || storedIds.has(id)) return;
+  storedIds.add(id);   // optimistic: also stops a duplicate backup-post
+  try {
+    const enc = await chatEncrypt(name, text);
+    if (!enc) return;
+    await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ room: roomHashHex, id: id, name: "", text: enc, ts: ts }),
+    });
+  } catch(e) { /* silent — live chat is unaffected */ }
+}
+
+async function chatFetchHistory(initial){
+  if (!roomHashHex) return;
+  try {
+    const r = await fetch("/api/chat?room=" + encodeURIComponent(roomHashHex));
+    if (!r.ok) return;
+    const data = await r.json();
+    const msgs = (data && Array.isArray(data.messages)) ? data.messages : [];
+    const fresh = [];
+    for (const m of msgs) {
+      if (!m || typeof m.id !== "string" || !m.id) continue;
+      storedIds.add(m.id);
+      if (chatIds.has(m.id)) continue;
+      const dec = await chatDecrypt(m.text);
+      if (!dec || !dec.text) continue;
+      fresh.push({ id: m.id, name: dec.name || "Partner", text: dec.text, ts: (typeof m.ts === "number" ? m.ts : 0) });
+    }
+    fresh.sort((a, b) => a.ts - b.ts);
+    for (const m of fresh) {
+      const own = m.name === myName;
+      const added = addChatMessage(m.name, m.text, own, m.id);
+      if (added && !own && !initial && chatHistoryLoaded && !chatOpen)
+        els.chatBadge.classList.remove("hidden");
+    }
+  } catch(e) { /* silent — e.g. the Pages mirror has no /api/chat */ }
+  if (initial) chatHistoryLoaded = true;
+}
+
+function startChatHistory(){
+  chatFetchHistory(true);
+  if (chatPollTimer) clearInterval(chatPollTimer);
+  chatPollTimer = setInterval(() => chatFetchHistory(false), 30000);
 }
 
 /* ============================================================
