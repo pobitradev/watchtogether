@@ -147,6 +147,36 @@
     font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:999px;
     max-width:92%; text-align:center; pointer-events:none;
   }
+  .cbtn{position:relative}
+  .cbtn .badge{
+    position:absolute; top:6px; right:8px; width:11px; height:11px; border-radius:50%;
+    background:var(--warn); border:2px solid var(--bg);
+  }
+
+  /* ---------- Chat ---------- */
+  .chatbar{
+    margin-top:16px; background:var(--surface); border:1px solid var(--border);
+    border-radius:var(--radius); padding:14px;
+  }
+  .chatbar h3{font-size:14px; margin-bottom:10px}
+  #chatList{
+    display:flex; flex-direction:column; gap:8px;
+    max-height:260px; overflow-y:auto; padding:2px; margin-bottom:12px;
+  }
+  #chatList .emptychat{color:var(--muted); font-size:13.5px; text-align:center; padding:10px 0}
+  .msg{max-width:82%; padding:9px 12px; border-radius:14px; font-size:15px; line-height:1.4; overflow-wrap:anywhere}
+  .msg .who{display:block; font-size:11.5px; font-weight:700; color:var(--muted); margin-bottom:3px}
+  .msg.partner{align-self:flex-start; background:var(--surface2); border-bottom-left-radius:4px}
+  .msg.own{align-self:flex-end; background:var(--accent); color:#fff; border-bottom-right-radius:4px}
+  .msg.own .who{color:rgba(255,255,255,.75)}
+  .chatrow{display:flex; gap:8px}
+  .chatrow input{
+    flex:1; min-width:0; padding:13px; font-size:15px; color:var(--text);
+    background:var(--bg2); border:1px solid var(--border); border-radius:12px; outline:none;
+  }
+  .chatrow input:focus{border-color:var(--accent-soft)}
+  #chatSendBtn{padding:13px 20px; font-size:15px; font-weight:700; background:var(--accent); color:#fff; white-space:nowrap}
+
   footer.note{margin-top:16px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.6; padding:0 8px}
 </style>
 </head>
@@ -214,6 +244,7 @@
     <button class="cbtn" id="micBtn"><span class="ic">🎙️</span><span>Mic on</span></button>
     <button class="cbtn" id="camBtn"><span class="ic">📷</span><span>Camera on</span></button>
     <button class="cbtn" id="syncBtn"><span class="ic">🔄</span><span>Sync now</span></button>
+    <button class="cbtn" id="chatBtn"><span class="ic">💬</span><span>Chat</span><span id="chatBadge" class="badge hidden"></span></button>
     <button class="cbtn leave" id="leaveBtn"><span class="ic">🚪</span><span>Leave</span></button>
   </div>
 
@@ -230,6 +261,15 @@
     </div>
     <p class="devhint">Device mode streams from one phone to the other, so clarity depends on the sender's internet upload speed. The file never leaves the phone except as this live stream to your partner.</p>
     <div id="srcMsg"></div>
+  </div>
+
+  <div class="chatbar hidden" id="chatPanel">
+    <h3>Chat</h3>
+    <div id="chatList"><div class="emptychat">No messages yet — say hello 👋</div></div>
+    <div class="chatrow">
+      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off">
+      <button id="chatSendBtn">Send</button>
+    </div>
   </div>
 
   <footer class="note">Private by design: only someone with your exact room code can find this room.<br>If anything gets stuck, both leave and rejoin with the same code.</footer>
@@ -257,6 +297,8 @@ const els = {
   srcInput: $("srcInput"), loadBtn: $("loadBtn"), srcMsg: $("srcMsg"),
   deviceBtn: $("deviceBtn"), fileInput: $("fileInput"),
   deviceVideo: $("deviceVideo"), deviceNote: $("deviceNote"),
+  chatBtn: $("chatBtn"), chatBadge: $("chatBadge"), chatPanel: $("chatPanel"),
+  chatList: $("chatList"), chatInput: $("chatInput"), chatSendBtn: $("chatSendBtn"),
 };
 
 let myName = "", partnerName = "";
@@ -448,6 +490,7 @@ function onMessage(msg){
     case "pause":  applyPause(msg); break;
     case "seek":   applySeek(msg); break;
     case "tick":   applyTick(msg); break;
+    case "chat":   receiveChat(msg); break;
   }
 }
 
@@ -716,6 +759,65 @@ els.syncBtn.addEventListener("click", () => {
   if (connected && (source.kind === "yt" || source.kind === "file"))
     send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
 });
+
+/* ============================================================
+   TEXT CHAT — rides the same PeerJS data connection.
+   Fresh each session (no history). All rendering uses
+   textContent, never innerHTML, so names/text can't inject HTML.
+   ============================================================ */
+let chatOpen = false;
+
+els.chatBtn.addEventListener("click", () => {
+  chatOpen = !chatOpen;
+  els.chatPanel.classList.toggle("hidden", !chatOpen);
+  if (chatOpen) {
+    els.chatBadge.classList.add("hidden");
+    els.chatList.scrollTop = els.chatList.scrollHeight;
+    els.chatInput.focus();
+  }
+});
+els.chatSendBtn.addEventListener("click", sendChat);
+els.chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+
+function sendChat(){
+  const text = els.chatInput.value.trim();
+  if (!text) return;
+  if (!connected) {
+    els.chatInput.value = "";
+    els.chatInput.placeholder = "Your partner isn't connected yet…";
+    setTimeout(() => { els.chatInput.placeholder = "Type a message…"; }, 2500);
+    return;
+  }
+  const clean = text.slice(0, 500);
+  send({ t: "chat", name: myName, text: clean, ts: now() });
+  addChatMessage(myName, clean, true);
+  els.chatInput.value = "";
+  els.chatInput.focus();
+}
+
+function receiveChat(msg){
+  const text = String(msg.text || "").slice(0, 500);
+  if (!text) return;
+  const name = String(msg.name || partnerName || "Partner").slice(0, 30);
+  addChatMessage(name, text, false);
+  if (!chatOpen) els.chatBadge.classList.remove("hidden");
+}
+
+function addChatMessage(name, text, own){
+  const empty = els.chatList.querySelector(".emptychat");
+  if (empty) empty.remove();
+  const div = document.createElement("div");
+  div.className = "msg " + (own ? "own" : "partner");
+  const who = document.createElement("span");
+  who.className = "who";
+  who.textContent = own ? "You" : name;
+  const body = document.createElement("span");
+  body.textContent = text;
+  div.appendChild(who);
+  div.appendChild(body);
+  els.chatList.appendChild(div);
+  els.chatList.scrollTop = els.chatList.scrollHeight;
+}
 
 /* ============================================================
    CALL CONTROLS
