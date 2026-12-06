@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Movidekho — watch together, apart</title>
+<title>Cinehook — watch together, apart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -243,6 +243,53 @@
   }
   #localWrap video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
 
+  /* ---------- Fullscreen: stage + side camera rail ----------
+     #stageWrap wraps the stage and the camera strip. Normally it is a
+     plain column (exactly the layout above). In fullscreen it becomes
+     a row: movie on the left, a slim vertical rail of the two cameras
+     on the right — beside the movie, never on top of it. */
+  .stagewrap{display:flex; flex-direction:column}
+  .camlabel{
+    position:absolute; left:8px; bottom:8px; z-index:3; display:none;
+    font-size:11px; font-weight:700; letter-spacing:.04em; pointer-events:none;
+    color:var(--text); background:rgba(18,11,16,.72);
+    border:1px solid var(--border); border-radius:999px; padding:3px 9px;
+    max-width:calc(100% - 16px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .stagewrap:fullscreen{
+    background:var(--bg); width:100%; height:100%;
+    flex-direction:row; align-items:stretch; gap:10px; padding:10px;
+  }
+  .stagewrap:fullscreen .stage{
+    flex:1 1 auto; min-width:0; width:auto; height:100%; aspect-ratio:auto;
+  }
+  .stagewrap:fullscreen .camstrip{
+    flex:0 0 20%; max-width:220px; height:100%; margin-top:0;
+    flex-direction:column;
+  }
+  .stagewrap:fullscreen #remoteWrap{flex:1 1 auto; width:100%; min-height:0}
+  .stagewrap:fullscreen #localWrap{
+    flex:0 0 34%; width:100%; max-width:none; min-height:0;
+  }
+  .stagewrap:fullscreen .camlabel{display:inline-block}
+  /* Safari's prefixed fullscreen */
+  .stagewrap:-webkit-full-screen{
+    background:var(--bg); width:100%; height:100%;
+    flex-direction:row; align-items:stretch; gap:10px; padding:10px;
+  }
+  .stagewrap:-webkit-full-screen .stage{
+    flex:1 1 auto; min-width:0; width:auto; height:100%; aspect-ratio:auto;
+  }
+  .stagewrap:-webkit-full-screen .camstrip{
+    flex:0 0 20%; max-width:220px; height:100%; margin-top:0;
+    flex-direction:column;
+  }
+  .stagewrap:-webkit-full-screen #remoteWrap{flex:1 1 auto; width:100%; min-height:0}
+  .stagewrap:-webkit-full-screen #localWrap{
+    flex:0 0 34%; width:100%; max-width:none; min-height:0;
+  }
+  .stagewrap:-webkit-full-screen .camlabel{display:inline-block}
+
   .controls{display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap}
   .cbtn{
     position:relative;
@@ -359,7 +406,7 @@
 <!-- ================= LANDING ================= -->
 <div id="landing">
   <div class="card">
-    <div class="logo">Movidekho</div>
+    <div class="logo">Cinehook</div>
     <p class="tagline">A private room for two.<br>Video call + watch anything in perfect sync.</p>
 
     <label for="nameInput">Your name</label>
@@ -405,7 +452,7 @@
 <!-- ================= ROOM ================= -->
 <div id="room" class="hidden">
   <header class="bar">
-    <div class="brand">Movidekho</div>
+    <div class="brand">Cinehook</div>
     <div id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Waiting for your partner…</span></div>
     <div class="spacer"></div>
     <div id="partnerName"></div>
@@ -418,6 +465,7 @@
     <span class="note">Send this link to your friend — and share the passkey separately. The link alone can't connect anyone.</span>
   </div>
 
+  <div class="stagewrap" id="stageWrap">
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">
       <div class="big">🍿</div>
@@ -433,10 +481,13 @@
     <div id="remoteWrap">
       <video id="remoteVideo" autoplay playsinline></video>
       <div class="waiting" id="remoteWaiting">Partner's camera<br>will appear here</div>
+      <span class="camlabel" id="remoteLabel">Partner</span>
     </div>
     <div id="localWrap">
       <video id="localVideo" autoplay playsinline muted></video>
+      <span class="camlabel">You</span>
     </div>
+  </div>
   </div>
 
   <div class="controls">
@@ -444,6 +495,7 @@
     <button class="cbtn" id="camBtn"><span class="ic">📷</span><span>Camera on</span></button>
     <button class="cbtn" id="syncBtn"><span class="ic">🔄</span><span>Sync now</span></button>
     <button class="cbtn" id="chatBtn"><span class="ic">💬</span><span>Chat</span><span id="chatBadge" class="badge hidden"></span></button>
+    <button class="cbtn" id="fsBtn"><span class="ic">⛶</span><span>Fullscreen</span></button>
     <button class="cbtn leave" id="leaveBtn"><span class="ic">🚪</span><span>Leave</span></button>
   </div>
 
@@ -479,7 +531,7 @@
 <script>
 "use strict";
 /* ============================================================
-   Movidekho — 2-person synced watching + video call.
+   Cinehook — 2-person synced watching + video call.
    Transport: PeerJS public cloud broker. Peer IDs derive from
    SHA-256(roomId + passkey) — two slots: -a and -b. In legacy
    mode the room code is the roomId and the passkey is empty.
@@ -495,6 +547,7 @@ const els = {
   guestBox: $("guestBox"), guestRoomId: $("guestRoomId"), pass: $("passInput"),
   inviteBar: $("inviteBar"), inviteLink: $("inviteLink"), copyBtn: $("copyBtn"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
+  stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
   stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), fileVideo: $("fileVideo"),
   remoteVideo: $("remoteVideo"), remoteWaiting: $("remoteWaiting"), localVideo: $("localVideo"),
   micBtn: $("micBtn"), camBtn: $("camBtn"), syncBtn: $("syncBtn"), leaveBtn: $("leaveBtn"),
@@ -530,6 +583,7 @@ function setStatus(text, ok){
 }
 function showPartner(){
   els.partnerName.textContent = partnerName ? ("With " + partnerName) : "";
+  els.remoteLabel.textContent = partnerName || "Partner";
 }
 
 /* ---------- crypto: roomId + passkey -> peer id base ----------
@@ -1173,6 +1227,46 @@ els.leaveBtn.addEventListener("click", () => {
   try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
   location.reload();
 });
+
+/* ============================================================
+   FULLSCREEN — the button fullscreens #stageWrap; CSS turns the
+   below-stage camera strip into a slim vertical rail on the right
+   so both faces stay visible beside the movie, never over it.
+   Where the Fullscreen API is unavailable (e.g. iPhone Safari),
+   the button simply hides itself.
+   ============================================================ */
+function fsActive(){ return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+function fsSupported(){
+  const el = els.stageWrap;
+  return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+             (el.requestFullscreen || el.webkitRequestFullscreen));
+}
+if (!fsSupported()) els.fsBtn.classList.add("hidden");
+els.fsBtn.addEventListener("click", () => {
+  if (fsActive()) {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if (exit) exit.call(document);
+    return;
+  }
+  const el = els.stageWrap;
+  try {
+    if (el.requestFullscreen) {
+      const p = el.requestFullscreen();
+      if (p && p.catch) p.catch(() => {
+        // fall back to fullscreening the whole page
+        if (document.documentElement.requestFullscreen)
+          document.documentElement.requestFullscreen().catch(()=>{});
+      });
+    } else if (el.webkitRequestFullscreen) {
+      el.webkitRequestFullscreen();
+    }
+  } catch(e){}
+});
+function onFsChange(){
+  els.fsBtn.querySelector("span:last-child").textContent = fsActive() ? "Exit" : "Fullscreen";
+}
+document.addEventListener("fullscreenchange", onFsChange);
+document.addEventListener("webkitfullscreenchange", onFsChange);
 
 /* ---------- invite link copy ---------- */
 els.copyBtn.addEventListener("click", async () => {

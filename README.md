@@ -1,12 +1,12 @@
-# Pobitra (WatchTogether)
+# Cinehook
 
-Private two-person watch-together web app (single static `index.html`): PeerJS video call + synced YouTube / direct-video playback. Room code → SHA-256 hash → deterministic PeerJS IDs (`-a` / `-b` slots). No server, no accounts, no secrets in the bundle.
+Private two-person watch-together web app (single static `index.html`): PeerJS video call + synced YouTube / direct-video playback, Meet-style invite links with a passkey, and a fullscreen mode with a side camera rail. Room identity → SHA-256 hash of (roomId + passkey) → deterministic PeerJS IDs (`-a` / `-b` slots). No server, no accounts, no secrets in the bundle.
 
 ## Status (2026-12-06)
 
-- Built and verified locally (static serve → HTTP 200, title OK, inline JS passes `node --check`).
-- **Deployment BLOCKED**: the connected Vercel session can only see the "Bulletcash" team (slug `bulletcash1`), which contains no projects, and project creation returns 403 ("You don't have permission to create a project") for both `create_project` and `create_deployment`. His existing projects (proxypulse-alpha, telegram-postback) are not visible to this session at all.
-- **Unblock options**: (a) Pobitra creates an empty project named `watchtogether` in the Bulletcash team from his Vercel dashboard, then a `create_deployment` into it can be retried; or (b) reconnect the Vercel connector with the account that owns his existing projects.
+- Live: https://movidekho.vercel.app and https://pobitradev.github.io/watchtogether/ (the site itself is branded **Cinehook**).
+- Verified: static serve → HTTP 200, title OK, inline JS passes `node --check`.
+- Features: legacy room-code join, "Create a room" invite link + passkey, reload rejoin (sessionStorage), TURN relays for strict NAT, text chat, device-file streaming, fullscreen side camera rail.
 
 ## How it works
 
