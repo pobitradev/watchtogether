@@ -976,6 +976,28 @@ const PEER_OPTS = { debug: 0, config: { iceServers: ICE_SERVERS } };
    ============================================================ */
 const ROOMS_KEY = "cinehook:rooms";
 const ROOMS_MAX = 10;
+
+/* ---------- Device identity (room lock) ----------
+   Each browser generates ONE random device token and keeps it in
+   localStorage. It travels in the hello exchange; the first time
+   a connection succeeds, each side records the OTHER device's
+   token in its saved room record. From then on the room is
+   locked: a hello carrying any other token — even with the right
+   link and passkey — is dropped on the spot. Deleting the room
+   record (✕ in "Your rooms") or creating a brand-new room is the
+   only reset; a device that lost its token (cleared browser
+   data) is a stranger to a locked room, by design. */
+const DEVICE_KEY = "cinehook:device";
+let myDeviceToken = "";
+try {
+  myDeviceToken = localStorage.getItem(DEVICE_KEY) || "";
+  if (!myDeviceToken) {
+    const rnd = new Uint8Array(16);
+    crypto.getRandomValues(rnd);
+    myDeviceToken = [...rnd].map(b => b.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(DEVICE_KEY, myDeviceToken);
+  }
+} catch(e){}
 let myRole = null;        // 'host' | 'guest' | null (no saved role)
 let pinnedSlot = null;    // 'a' | 'b' | null (null = first-come claiming)
 let claimRetryTimer = null, claimAttempts = 0;
@@ -997,10 +1019,24 @@ function getRoomRecord(rid){
 }
 function rememberRoom(rid, pass, name, role){
   if (!rid || !role) return;
+  const prev = getRoomRecord(rid);
   const rest = loadRoomRecords().filter(r => r.roomId !== rid);
-  rest.unshift({ roomId: rid, passkey: pass || "", name: name || "", role: role, updatedAt: Date.now() });
+  const rec = { roomId: rid, passkey: pass || "", name: name || "", role: role, updatedAt: Date.now() };
+  if (prev && prev.partnerToken) rec.partnerToken = prev.partnerToken;   // the room lock survives re-saves
+  rest.unshift(rec);
   saveRoomRecords(rest);
   renderMyRooms();
+}
+function setPartnerToken(rid, token){
+  const list = loadRoomRecords();
+  for (const r of list) {
+    if (r.roomId === rid) {
+      if (r.partnerToken === token) return;
+      r.partnerToken = token;
+      saveRoomRecords(list);
+      return;
+    }
+  }
 }
 function forgetRoom(rid){
   saveRoomRecords(loadRoomRecords().filter(r => r.roomId !== rid));
@@ -1366,7 +1402,7 @@ function setupConn(c){
     if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
     setStatus("Connected · in sync", true);
     els.remoteWaiting.textContent = "Connected — starting camera…";
-    send({ t: "hello", name: myName });
+    send({ t: "hello", name: myName, dev: myDeviceToken });
     // If I already have something loaded, bring the partner up to date.
     if (source.kind) sendLoad(source, true);
   });
@@ -1395,6 +1431,40 @@ function onPartnerGone(){
   setStatus("Partner left — waiting for them to rejoin…", false);
 }
 
+/* ---------- Room lock check (runs on every hello) ----------
+   No saved record (legacy code rooms, first ever connection) =
+   no lock yet: the partner's token is simply recorded. Once a
+   partner token IS recorded for this room, a hello from any other
+   device token is a stranger — even with the right link and
+   passkey — and the connection is dropped immediately. The same
+   check runs on both sides, against each side's own record. */
+function checkRoomLock(msg){
+  if (!linkMode || !roomId) return true;
+  const rec = getRoomRecord(roomId);
+  if (!rec) return true;
+  const theirToken = (typeof msg.dev === "string") ? msg.dev : "";
+  if (rec.partnerToken) {
+    if (theirToken && theirToken === rec.partnerToken) return true;
+    blockStranger();
+    return false;
+  }
+  if (theirToken) setPartnerToken(roomId, theirToken);
+  return true;
+}
+
+function blockStranger(){
+  connected = false;   // first, so the close handlers below stay quiet
+  deviceAwaitingFrame = false;
+  partnerName = ""; showPartner();
+  try { if (conn) conn.close(); } catch(e){}
+  try { if (call) call.close(); } catch(e){}
+  els.remoteVideo.srcObject = null;
+  els.remoteWaiting.classList.remove("hidden");
+  els.remoteWaiting.textContent = "Partner's camera will appear here";
+  setStatus("Someone tried to enter — blocked", false);
+  setTimeout(() => { if (!connected) setStatus("Waiting for your partner…", false); }, 4000);
+}
+
 function send(obj){
   if (conn && conn.open) { try { conn.send(obj); } catch(e){} }
 }
@@ -1406,10 +1476,11 @@ function onMessage(msg){
   if (!msg || typeof msg !== "object") return;
   switch (msg.t) {
     case "hello":
+      if (!checkRoomLock(msg)) return;   // locked room + wrong device = dropped inside
       partnerName = String(msg.name || "").slice(0, 30);
       showPartner();
       // Reply so the first joiner also learns our name, and share our source.
-      if (!msg.reply) { send({ t: "hello", name: myName, reply: true }); if (source.kind) sendLoad(source, true); }
+      if (!msg.reply) { send({ t: "hello", name: myName, dev: myDeviceToken, reply: true }); if (source.kind) sendLoad(source, true); }
       break;
     case "load":   applyLoad(msg); break;
     case "play":   applyPlay(msg); break;
