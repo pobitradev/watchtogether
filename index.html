@@ -569,6 +569,7 @@
   #chatPanel.fsoverlay{
     position:absolute; z-index:20; left:10px; bottom:10px;
     width:min(360px, calc(100% - 20px));
+    height:auto;
     max-height:min(72%, 540px);
     display:flex; flex-direction:column;
     margin-top:0; padding:14px;
@@ -582,6 +583,44 @@
   #chatPanel.fsoverlay .chatclose{display:block}
 
   footer.note{margin-top:18px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.6; padding:0 8px}
+
+  /* ---------- Desktop (≥1024px) ----------
+     The room stops being a stretched phone page: two columns —
+     stage + cameras + controls + source in the main column, the
+     dedicated chat section as a full-height right sidebar with
+     its own scroll. The join card gets room to breathe and a
+     larger brand. Below this width nothing changes. */
+  @media (min-width:1024px){
+    .card{max-width:500px; padding:44px 38px 36px}
+    .logo{font-size:56px}
+    .tagline{font-size:16px}
+
+    #room{
+      max-width:1440px; padding:18px 22px 26px;
+      display:grid; align-items:start; column-gap:20px;
+      grid-template-columns:minmax(0,1fr) 340px;
+      grid-template-areas:
+        "bar bar"
+        "invite invite"
+        "stage chat"
+        "controls chat"
+        "src chat"
+        "foot foot";
+    }
+    #room header.bar{grid-area:bar}
+    #room #inviteBar{grid-area:invite}
+    #room #stageWrap{grid-area:stage}
+    #room .controls{grid-area:controls}
+    #room .srcbar{grid-area:src}
+    #room footer.note{grid-area:foot}
+    #room #chatPanel:not(.fsoverlay){
+      grid-area:chat; align-self:start;
+      position:sticky; top:18px; margin-top:0;
+      height:calc(100dvh - 36px);
+      display:flex; flex-direction:column;
+    }
+    #room #chatPanel:not(.fsoverlay) #chatList{flex:1 1 auto; max-height:none; min-height:0}
+  }
 </style>
 </head>
 <body>
