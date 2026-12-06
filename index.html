@@ -269,6 +269,10 @@
      on the media surface itself, so it tints the rendered picture of
      every player uniformly — YouTube iframe included. */
   .stage iframe, .stage video.filevid{position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; filter:brightness(var(--bright,1))}
+  /* Official-embed holder (TikTok / Facebook): iframes inside it are
+     sized by the rule above; the flex centring is for the TikTok
+     blockquote embed, which brings its own intrinsic size. */
+  #embedHolder{display:flex; align-items:center; justify-content:center}
   .stage .empty{
     position:absolute; inset:0; display:flex; flex-direction:column; gap:10px;
     align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:20px;
@@ -764,7 +768,7 @@
         <li>Both of you open this page, type the <b>same room code</b>, and the call connects by itself.</li>
         <li>Or tap <b>“Create a room”</b>: you get a Meet-style <b>invite link</b> plus a <b>passkey</b>. Send the link to your friend and share the passkey separately — the link alone can't connect anyone.</li>
         <li>If the page reloads, you rejoin your room automatically — and you keep your own seat (host stays host). Rooms you create or join are also remembered under <b>“Your rooms on this device”</b>, passkey included, so you can re-enter even after closing the tab. Clearing browser data forgets them.</li>
-        <li>Paste a <b>YouTube link</b> or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides.</li>
+        <li>Paste a <b>YouTube</b> or <b>Vimeo</b> link, or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides. <b>TikTok</b> and <b>public Facebook videos</b> also load on both screens, but each of you presses play — those players don't allow sync controls, and private Facebook videos/reels may not play here at all.</li>
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
         <li>Netflix / other apps can't be embedded — that's a browser rule, not a choice.</li>
@@ -798,9 +802,11 @@
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">
       <div class="big">🍿</div>
-      <p>Paste a YouTube or video link below, or play a movie from your device.<br>Whatever either of you plays, both screens follow.</p>
+      <p>Paste a link below — YouTube, Vimeo, TikTok, Facebook or a direct video file — or play a movie from your device.<br>Whatever either of you plays, both screens follow.</p>
     </div>
     <div id="ytHolder" class="hidden" style="position:absolute;inset:0"></div>
+    <div id="vmHolder" class="hidden" style="position:absolute;inset:0"></div>
+    <div id="embedHolder" class="hidden" style="position:absolute;inset:0"></div>
     <video id="fileVideo" class="filevid hidden" controls playsinline></video>
     <video id="deviceVideo" class="filevid hidden" autoplay playsinline></video>
     <div id="volIndicator" class="volind hidden">🔊 70%</div>
@@ -846,9 +852,9 @@
 
   <div class="srcbar">
     <h3>Watch something</h3>
-    <p>Paste a YouTube link, or a direct video link (ending in .mp4, .webm, .mov…). It loads on both screens at once. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
+    <p>Paste a link — what works: <b>YouTube</b> and <b>Vimeo</b> stay in perfect sync (play, pause, seek on both screens); a <b>direct video file</b> (.mp4, .webm, .mov…) syncs too. <b>TikTok</b> and <b>public Facebook videos</b> load on both screens, but each of you presses play — their players don't allow sync controls, and private Facebook videos or profile reels may refuse to play here at all. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
     <div class="srcrow">
-      <input id="srcInput" type="url" inputmode="url" placeholder="Paste link here…">
+      <input id="srcInput" type="url" inputmode="url" placeholder="Paste a YouTube, Vimeo, TikTok, Facebook or video link…">
       <button id="loadBtn">Load</button>
     </div>
     <div class="srcrow" style="margin-top:10px">
@@ -888,7 +894,7 @@ const els = {
   stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
   controlsBar: $("controlsBar"), fsExitBtn: $("fsExitBtn"), railToggle: $("railToggle"),
   stage: $("stage"), volInd: $("volIndicator"),
-  stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), fileVideo: $("fileVideo"),
+  stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), vmHolder: $("vmHolder"), embedHolder: $("embedHolder"), fileVideo: $("fileVideo"),
   remoteVideo: $("remoteVideo"), remoteWaiting: $("remoteWaiting"), localVideo: $("localVideo"),
   micBtn: $("micBtn"), camBtn: $("camBtn"), syncBtn: $("syncBtn"), leaveBtn: $("leaveBtn"),
   srcInput: $("srcInput"), loadBtn: $("loadBtn"), srcMsg: $("srcMsg"),
@@ -912,7 +918,7 @@ let roomId = "", roomPasskey = "", linkMode = false, pendingRoomId = null;
 const SESSION_KEY = "movidekho-session";
 
 /* ---------- current source state ---------- */
-let source = { kind: null, ytId: null, url: null, host: false };   // kind: 'yt' | 'file' | 'device'
+let source = { kind: null, ytId: null, vimeoId: null, ttId: null, url: null, host: false };   // kind: 'yt' | 'file' | 'device' | 'vimeo' (synced) | 'tiktok' | 'fb' (embed, no sync)
 let ytPlayer = null, ytReady = false, ytApiReady = false;
 let suppressUntil = 0;          // ignore local events briefly after applying a remote one
 const now = () => Date.now();
@@ -1493,6 +1499,9 @@ function onMessage(msg){
 
 function sendLoad(src, isState){
   if (src.kind === "yt")   send({ t: "load", kind: "yt", ytId: src.ytId, state: !!isState });
+  if (src.kind === "vimeo") send({ t: "load", kind: "vimeo", vimeoId: src.vimeoId, state: !!isState });
+  if (src.kind === "tiktok") send({ t: "load", kind: "tiktok", url: src.url, ttId: src.ttId || null, state: !!isState });
+  if (src.kind === "fb") send({ t: "load", kind: "fb", url: src.url, state: !!isState });
   if (src.kind === "file") send({ t: "load", kind: "file", url: src.url, state: !!isState });
   if (src.kind === "device") {
     send({ t: "load", kind: "device", state: !!isState });
@@ -1511,6 +1520,44 @@ function parseYouTubeId(url){
   return m ? m[1] : null;
 }
 
+function parseVimeoId(url){
+  const m = String(url).match(/vimeo\.com\/(?:video\/|manage\/videos\/|channels\/[^/]+\/|groups\/[^/]+\/videos\/)?(\d{5,})/);
+  return m ? m[1] : null;
+}
+
+/* TikTok: a full /video/<id> link gives us the id for the official
+   embed iframe. A vm./vt. short link (or /t/ link) carries no id —
+   those go through the official blockquote + embed.js pattern,
+   which resolves the URL on TikTok's side. Anything else on
+   tiktok.com (a profile, a photo post…) returns null. */
+function parseTikTok(url){
+  const s = String(url);
+  const m = s.match(/tiktok\.com\/(?:@[^/]+\/video\/|v\/|embed\/v2\/)(\d{8,})/);
+  if (m) return { id: m[1], url: s };
+  if (/(?:vm|vt)\.tiktok\.com\/[A-Za-z0-9]+/.test(s) || /tiktok\.com\/t\/[A-Za-z0-9]+/.test(s))
+    return { id: null, url: s };
+  return null;
+}
+
+/* Facebook: only links that actually point at a video — watch
+   pages, /videos/, /reel/, share links, fb.watch short links.
+   Returns the original URL (the official plugin wants it whole). */
+function parseFacebook(url){
+  const s = String(url);
+  if (/fb\.watch\/[A-Za-z0-9_-]+/.test(s)) return s;
+  if (/facebook\.com\//.test(s) && /(\/watch|\/videos\/|\/reel\/|\/share\/[vr]\/)/.test(s)) return s;
+  return null;
+}
+
+function srcError(text){
+  els.srcMsg.textContent = text;
+  els.srcMsg.classList.add("err");
+}
+function srcLoadedNote(){
+  els.srcMsg.textContent = connected ? "Loaded on both screens." : "Loaded here — it will load for your partner when they join.";
+  els.srcMsg.classList.remove("err");
+}
+
 function loadFromInput(){
   const raw = els.srcInput.value.trim();
   els.srcMsg.textContent = ""; els.srcMsg.classList.remove("err");
@@ -1519,21 +1566,50 @@ function loadFromInput(){
   if (ytId) {
     setSource({ kind: "yt", ytId });
     sendLoad(source, false);
-    els.srcMsg.textContent = connected ? "Loaded on both screens." : "Loaded here — it will load for your partner when they join.";
+    srcLoadedNote();
+    return;
+  }
+  const vmId = parseVimeoId(raw);
+  if (vmId) {
+    setSource({ kind: "vimeo", vimeoId: vmId });
+    sendLoad(source, false);
+    srcLoadedNote();
+    return;
+  }
+  const tt = parseTikTok(raw);
+  if (tt) {
+    setSource({ kind: "tiktok", url: tt.url, ttId: tt.id });
+    sendLoad(source, false);
+    return;   // setSource already put the honest no-sync note in the source bar
+  }
+  if (/tiktok\.com/i.test(raw)) {
+    srcError("Couldn't read this TikTok link — open the video in TikTok and copy its full link (Share → Copy link).");
+    return;
+  }
+  const fbUrl = parseFacebook(raw);
+  if (fbUrl) {
+    setSource({ kind: "fb", url: fbUrl });
+    sendLoad(source, false);
+    return;   // setSource warns up front: public only, may refuse, no sync
+  }
+  if (/(facebook\.com|fb\.watch)/i.test(raw)) {
+    srcError("That Facebook link doesn't look like a video — open the video itself and copy its link.");
     return;
   }
   if (/^https?:\/\/.+/i.test(raw)) {
     setSource({ kind: "file", url: raw });
     sendLoad(source, false);
-    els.srcMsg.textContent = connected ? "Loaded on both screens." : "Loaded here — it will load for your partner when they join.";
+    srcLoadedNote();
     return;
   }
-  els.srcMsg.textContent = "That doesn't look like a YouTube or video link.";
-  els.srcMsg.classList.add("err");
+  srcError("That doesn't look like a YouTube, Vimeo, TikTok, Facebook or video link.");
 }
 
 function applyLoad(msg){
   if (msg.kind === "yt" && msg.ytId) setSource({ kind: "yt", ytId: String(msg.ytId) });
+  else if (msg.kind === "vimeo" && msg.vimeoId) setSource({ kind: "vimeo", vimeoId: String(msg.vimeoId) });
+  else if (msg.kind === "tiktok" && msg.url) setSource({ kind: "tiktok", url: String(msg.url), ttId: msg.ttId ? String(msg.ttId) : null });
+  else if (msg.kind === "fb" && msg.url) setSource({ kind: "fb", url: String(msg.url) });
   else if (msg.kind === "file" && msg.url) setSource({ kind: "file", url: String(msg.url) });
   else if (msg.kind === "device") setSource({ kind: "device", host: false });
 }
@@ -1545,6 +1621,8 @@ function setSource(src){
   els.stageEmpty.classList.add("hidden");
   if (!(src.kind === "device" && !src.host)) els.deviceVideo.classList.add("hidden");
   if (wasDeviceHost && !(src.kind === "device" && src.host)) stopMovieStream();
+  if (src.kind !== "vimeo") { els.vmHolder.classList.add("hidden"); pauseVimeoPlayer(); }
+  if (src.kind !== "tiktok" && src.kind !== "fb") { els.embedHolder.classList.add("hidden"); clearEmbed(); }
   if (src.kind === "yt") {
     els.fileVideo.classList.add("hidden");
     if (!els.fileVideo.paused) els.fileVideo.pause();
@@ -1574,7 +1652,89 @@ function setSource(src){
       els.fileVideo.classList.add("hidden");
       showDeviceStage();
     }
+  } else if (src.kind === "vimeo") {
+    els.ytHolder.classList.add("hidden");
+    if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch(e){} }
+    els.fileVideo.classList.add("hidden");
+    if (!els.fileVideo.paused) els.fileVideo.pause();
+    els.vmHolder.classList.remove("hidden");
+    loadVimeo(src.vimeoId);
+  } else if (src.kind === "tiktok") {
+    hidePlayersForEmbed();
+    els.embedHolder.classList.remove("hidden");
+    buildTikTokEmbed(src);
+    /* Honest label, set on BOTH sides (loader and receiver both
+       pass through setSource): TikTok's embed exposes no control
+       API, so there is deliberately no sync for this kind. */
+    els.srcMsg.textContent = "TikTok plays on both sides — press play together; sync controls don't apply.";
+    els.srcMsg.classList.remove("err");
+  } else if (src.kind === "fb") {
+    hidePlayersForEmbed();
+    els.embedHolder.classList.remove("hidden");
+    buildFacebookEmbed(src.url);
+    /* The warning comes WITH the load, before anyone presses
+       play: Facebook refuses many videos (private, profile,
+       some reels) inside other sites — the frame may stay blank. */
+    els.srcMsg.textContent = "Facebook public videos only — private/reel links may refuse to play. Press play on both sides; no sync controls.";
+    els.srcMsg.classList.remove("err");
   }
+}
+
+/* Retire the controllable players when an official embed takes
+   the stage (TikTok / Facebook): hide + pause YouTube and the
+   file video. (Vimeo and the embed holder are handled by the
+   setSource prelude above.) */
+function hidePlayersForEmbed(){
+  els.ytHolder.classList.add("hidden");
+  if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch(e){} }
+  els.fileVideo.classList.add("hidden");
+  if (!els.fileVideo.paused) els.fileVideo.pause();
+}
+
+function clearEmbed(){
+  els.embedHolder.textContent = "";
+}
+
+/* TikTok via the OFFICIAL embed only. With an id: their embed
+   iframe. With only a short link: their blockquote + embed.js
+   pattern, which resolves the URL on TikTok's side. Built with
+   DOM APIs — the pasted URL is never string-interpolated into
+   markup. */
+function buildTikTokEmbed(src){
+  clearEmbed();
+  if (src.ttId) {
+    const f = document.createElement("iframe");
+    f.src = "https://www.tiktok.com/embed/v2/" + src.ttId;
+    f.allow = "encrypted-media; picture-in-picture";
+    f.allowFullscreen = true;
+    f.title = "TikTok video";
+    els.embedHolder.appendChild(f);
+    return;
+  }
+  const bq = document.createElement("blockquote");
+  bq.className = "tiktok-embed";
+  bq.setAttribute("cite", src.url);
+  bq.setAttribute("style", "max-width:605px;min-width:280px;margin:0 auto");
+  bq.appendChild(document.createElement("section"));
+  els.embedHolder.appendChild(bq);
+  const s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.tiktok.com/embed.js";
+  document.body.appendChild(s);
+}
+
+/* Facebook via the OFFICIAL embedded-video plugin iframe. Public
+   videos play; private/profile ones are refused by Facebook
+   itself (blank frame) — the source-bar label warns of that. */
+function buildFacebookEmbed(url){
+  clearEmbed();
+  const f = document.createElement("iframe");
+  f.src = "https://www.facebook.com/plugins/video.php?href=" + encodeURIComponent(url) + "&show_text=false";
+  f.allow = "autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share";
+  f.allowFullscreen = true;
+  f.setAttribute("scrolling", "no");
+  f.title = "Facebook video";
+  els.embedHolder.appendChild(f);
 }
 
 /* Receiver side of device mode: the stage stays CLEAN BLACK until
@@ -1698,6 +1858,89 @@ function onYtStateChange(e){
 function safeYtTime(){ try { return ytPlayer.getCurrentTime() || 0; } catch(e){ return 0; } }
 function ytIsPlaying(){ try { return ytPlayer.getPlayerState() === YT.PlayerState.PLAYING; } catch(e){ return false; } }
 
+/* ---------- Vimeo player (official Player SDK, FULLY SYNCED) ----------
+   Wired exactly like YouTube: play / pause / seeked events are
+   broadcast over the data connection, remote actions are applied
+   through the same doPlay/doPause/doSeek path, the 4s heartbeat
+   corrects drift, and the Sync button speaks the same tick.
+   The SDK is promise-based while the sync helpers are
+   synchronous, so the current time / playing state / volume are
+   cached from the player's own events (timeupdate fires several
+   times a second — fresher than the heartbeat needs). The SDK
+   script itself loads lazily, only when a Vimeo link is used. */
+let vmPlayer = null, vmReady = false, pendingVmId = null;
+let vmTime = 0, vmPlaying = false, vmVolume = null;
+let vmSdkPromise = null;
+
+function loadVimeoSdk(){
+  if (typeof Vimeo !== "undefined") return Promise.resolve(true);
+  if (vmSdkPromise) return vmSdkPromise;
+  vmSdkPromise = new Promise(res => {
+    const s = document.createElement("script");
+    s.src = "https://player.vimeo.com/api/player.js";
+    s.onload = () => res(typeof Vimeo !== "undefined");
+    s.onerror = () => { vmSdkPromise = null; res(false); };
+    document.head.appendChild(s);
+  });
+  return vmSdkPromise;
+}
+
+function loadVimeo(videoId){
+  if (vmPlayer) {
+    suppress();
+    try { const p = vmPlayer.loadVideo(videoId); if (p && p.catch) p.catch(()=>{}); } catch(e){}
+    return;
+  }
+  pendingVmId = videoId;
+  loadVimeoSdk().then(ok => {
+    if (!ok) { srcError("Couldn't load the Vimeo player — check your connection and try the link again."); return; }
+    if (source.kind === "vimeo" && pendingVmId) createVmPlayer(pendingVmId);
+  });
+}
+
+function createVmPlayer(videoId){
+  pendingVmId = null;
+  vmTime = 0; vmPlaying = false;
+  try {
+    vmPlayer = new Vimeo.Player(els.vmHolder, {
+      id: videoId, playsinline: true, title: false, byline: false, portrait: false,
+    });
+  } catch(e) {
+    srcError("Couldn't start the Vimeo player — try the link again.");
+    return;
+  }
+  vmPlayer.ready().then(() => {
+    vmReady = true;
+    vmPlayer.getVolume().then(v => { if (typeof v === "number" && isFinite(v)) vmVolume = v; }).catch(()=>{});
+    vmPlayer.getCurrentTime().then(t => { if (typeof t === "number" && isFinite(t)) vmTime = t; }).catch(()=>{});
+  }).catch(()=>{});
+  vmPlayer.on("play", d => {
+    vmPlaying = true;
+    if (d && typeof d.seconds === "number") vmTime = d.seconds;
+    if (source.kind !== "vimeo" || suppressing()) return;
+    send({ t: "play", src: "vimeo", time: vmTime });
+  });
+  vmPlayer.on("pause", d => {
+    vmPlaying = false;
+    if (d && typeof d.seconds === "number") vmTime = d.seconds;
+    if (source.kind !== "vimeo" || suppressing()) return;
+    send({ t: "pause", src: "vimeo", time: vmTime });
+  });
+  vmPlayer.on("seeked", d => {
+    if (d && typeof d.seconds === "number") vmTime = d.seconds;
+    if (source.kind !== "vimeo" || suppressing()) return;
+    send({ t: "seek", src: "vimeo", time: vmTime });
+  });
+  vmPlayer.on("timeupdate", d => { if (d && typeof d.seconds === "number") vmTime = d.seconds; });
+  vmPlayer.on("ended", () => { vmPlaying = false; });
+  vmPlayer.on("volumechange", d => { if (d && typeof d.volume === "number") vmVolume = d.volume; });
+}
+
+function pauseVimeoPlayer(){
+  if (!vmPlayer) return;
+  try { const p = vmPlayer.pause(); if (p && p.catch) p.catch(()=>{}); } catch(e){}
+}
+
 /* ---------- file video events ---------- */
 els.fileVideo.addEventListener("play",  () => { if (source.kind === "file" && !suppressing()) send({ t: "play",  src: "file", time: els.fileVideo.currentTime }); });
 els.fileVideo.addEventListener("pause", () => { if (source.kind === "file" && !suppressing()) send({ t: "pause", src: "file", time: els.fileVideo.currentTime }); });
@@ -1708,28 +1951,33 @@ els.fileVideo.addEventListener("seeked", () => { if (source.kind === "file" && !
    ============================================================ */
 function currentTime(){
   if (source.kind === "yt" && ytPlayer && ytReady) return safeYtTime();
+  if (source.kind === "vimeo" && vmPlayer) return vmTime;
   if (source.kind === "file") return els.fileVideo.currentTime || 0;
   return 0;
 }
 function isPlaying(){
   if (source.kind === "yt" && ytPlayer && ytReady) return ytIsPlaying();
+  if (source.kind === "vimeo" && vmPlayer) return vmPlaying;
   if (source.kind === "file") return !els.fileVideo.paused;
   return false;
 }
 function doPlay(){
   suppress();
   if (source.kind === "yt" && ytPlayer && ytReady) ytPlayer.playVideo();
+  else if (source.kind === "vimeo" && vmPlayer) { try { const p = vmPlayer.play(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
   else if (source.kind === "file") els.fileVideo.play().catch(()=>{});
 }
 function doPause(){
   suppress();
   if (source.kind === "yt" && ytPlayer && ytReady) ytPlayer.pauseVideo();
+  else if (source.kind === "vimeo") pauseVimeoPlayer();
   else if (source.kind === "file") els.fileVideo.pause();
 }
 function doSeek(t){
   if (typeof t !== "number" || !isFinite(t)) return;
   suppress();
   if (source.kind === "yt" && ytPlayer && ytReady) ytPlayer.seekTo(t, true);
+  else if (source.kind === "vimeo" && vmPlayer) { try { const p = vmPlayer.setCurrentTime(t); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
   else if (source.kind === "file") { try { els.fileVideo.currentTime = t; } catch(e){} }
 }
 
@@ -1759,13 +2007,13 @@ function applyTick(msg){
 /* Heartbeat: broadcast our clock every 4s so the other side can correct drift.
    (For YouTube this also covers seeks, which the IFrame API doesn't report directly.) */
 setInterval(() => {
-  if (connected && (source.kind === "yt" || source.kind === "file"))
+  if (connected && (source.kind === "yt" || source.kind === "file" || source.kind === "vimeo"))
     send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
 }, 4000);
 
 /* ---------- manual sync button ---------- */
 els.syncBtn.addEventListener("click", () => {
-  if (connected && (source.kind === "yt" || source.kind === "file"))
+  if (connected && (source.kind === "yt" || source.kind === "file" || source.kind === "vimeo"))
     send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
 });
 
@@ -2203,6 +2451,7 @@ function currentVolume01(){
     } catch(e){}
     return null;
   }
+  if (source.kind === "vimeo" && vmPlayer) return vmVolume;   // cached from the SDK (its getter is async)
   const v = activeVideoEl();
   if (v) { try { return v.volume; } catch(e){} }
   return null;
@@ -2245,6 +2494,8 @@ function applyVolume01(f){
       ytPlayer.setVolume(Math.round(f * 100));
       if (f > 0 && ytPlayer.isMuted && ytPlayer.isMuted()) ytPlayer.unMute();
     } catch(e){}
+  } else if (source.kind === "vimeo" && vmPlayer) {
+    try { vmPlayer.setVolume(f); } catch(e){}   // SDK takes 0..1 — the same scale as the swipe
   } else {
     const v = activeVideoEl();
     if (v) {
