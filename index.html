@@ -113,6 +113,63 @@
   .hint{font-size:13px; color:var(--muted); line-height:1.55; margin-top:16px; text-align:center}
   #joinError{color:var(--danger); font-size:14px; text-align:center; margin-top:12px; min-height:18px}
 
+  /* ---------- Create-a-room + guest (invite link) ---------- */
+  #createBtn{
+    width:100%; margin-top:14px; padding:14px; font-size:15.5px; font-weight:700;
+    border-radius:999px; color:var(--text);
+    background:rgba(58,39,54,.55); border:1px solid var(--border);
+    transition:border-color .25s, background .25s, transform .15s;
+  }
+  #createBtn:hover{border-color:rgba(217,138,161,.45); background:rgba(58,39,54,.85)}
+  #createBtn:active{transform:scale(.98)}
+  #createBox, #guestBox{
+    margin-top:18px; padding:16px; border-radius:16px;
+    background:rgba(166,61,87,.10); border:1px solid var(--border);
+    animation:fadein .35s ease both;
+  }
+  #createBox p, #guestBox p{font-size:13.5px; color:var(--muted); line-height:1.55}
+  #createBox p b, #guestBox p b{color:var(--text)}
+  #createBox label, #guestBox label{margin-top:12px}
+  #createEnterBtn{
+    width:100%; margin-top:16px; padding:15px; font-size:16px; font-weight:700;
+    border-radius:999px; color:#fff; letter-spacing:.2px;
+    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
+    box-shadow:0 12px 26px rgba(166,61,87,.35), inset 0 1px 0 rgba(255,255,255,.20);
+    transition:transform .15s, filter .25s;
+  }
+  #createEnterBtn:hover{filter:brightness(1.07)}
+  #createEnterBtn:active{transform:scale(.98)}
+  #createEnterBtn:disabled{opacity:.55; cursor:wait}
+
+  /* ---------- Invite bar (inside the room) ---------- */
+  .invitebar{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    margin-bottom:14px; padding:10px 12px; border-radius:14px;
+    background:linear-gradient(165deg, rgba(50,33,47,.78), rgba(28,17,26,.9));
+    border:1px solid var(--border);
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    animation:fadein .45s ease both;
+  }
+  .invitebar .lbl{
+    font-size:11.5px; font-weight:700; letter-spacing:.12em;
+    text-transform:uppercase; color:var(--muted);
+  }
+  #inviteLink{
+    flex:1; min-width:180px; padding:10px 12px; font-size:13.5px; color:var(--text);
+    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:10px; outline:none;
+  }
+  #inviteLink:focus{border-color:var(--accent-soft)}
+  #copyBtn{
+    padding:10px 18px; font-size:13.5px; font-weight:700; color:#fff; white-space:nowrap;
+    border-radius:999px;
+    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
+    box-shadow:0 8px 20px rgba(166,61,87,.3), inset 0 1px 0 rgba(255,255,255,.18);
+    transition:transform .15s, filter .25s;
+  }
+  #copyBtn:hover{filter:brightness(1.07)}
+  #copyBtn:active{transform:scale(.97)}
+  .invitebar .note{width:100%; font-size:12.5px; color:var(--muted); line-height:1.5}
+
   details.how{margin-top:22px; border-top:1px solid var(--border); padding-top:16px}
   details.how summary{cursor:pointer; color:var(--accent-soft); font-size:14px; font-weight:600}
   details.how ul{margin:10px 0 0 18px; color:var(--muted); font-size:13.5px; line-height:1.65}
@@ -308,17 +365,33 @@
     <label for="nameInput">Your name</label>
     <input id="nameInput" class="field" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Arif">
 
-    <label for="codeInput">Room code — a secret word you both agree on</label>
+    <label for="codeInput" id="codeLabel">Room code — a secret word you both agree on</label>
     <input id="codeInput" class="field" type="text" maxlength="60" autocomplete="off" placeholder="e.g. our-secret-word">
+
+    <div id="guestBox" class="hidden">
+      <p>🔗 You're joining a shared room: <b id="guestRoomId"></b><br>The link alone isn't enough — you also need the passkey your friend gave you.</p>
+      <label for="passInput">Passkey</label>
+      <input id="passInput" class="field" type="text" inputmode="numeric" maxlength="12" autocomplete="off" placeholder="e.g. 483920">
+    </div>
 
     <button id="joinBtn">Join room</button>
     <div id="joinError"></div>
     <p class="hint">No account, no install. The code <em>is</em> the key —<br>anyone without it lands in an empty room.</p>
 
+    <button id="createBtn">✨ Create a room &amp; get an invite link</button>
+    <div id="createBox" class="hidden">
+      <p>Like a Meet link: you get an <b>invite link</b> to send your friend, plus a <b>passkey</b> to share separately. The link by itself can't connect anyone — the passkey is required too.</p>
+      <label for="createPassInput">Passkey — you can change it</label>
+      <input id="createPassInput" class="field" type="text" inputmode="numeric" maxlength="12" autocomplete="off">
+      <button id="createEnterBtn">Create &amp; enter room</button>
+    </div>
+
     <details class="how">
       <summary>How it works &amp; limits</summary>
       <ul>
         <li>Both of you open this page, type the <b>same room code</b>, and the call connects by itself.</li>
+        <li>Or tap <b>“Create a room”</b>: you get a Meet-style <b>invite link</b> plus a <b>passkey</b>. Send the link to your friend and share the passkey separately — the link alone can't connect anyone.</li>
+        <li>If the page reloads, you rejoin your room automatically (same tab only — closing the tab forgets it).</li>
         <li>Paste a <b>YouTube link</b> or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides.</li>
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
@@ -337,6 +410,13 @@
     <div class="spacer"></div>
     <div id="partnerName"></div>
   </header>
+
+  <div class="invitebar hidden" id="inviteBar">
+    <span class="lbl">Invite link</span>
+    <input id="inviteLink" type="text" readonly>
+    <button id="copyBtn">Copy link</button>
+    <span class="note">Send this link to your friend — and share the passkey separately. The link alone can't connect anyone.</span>
+  </div>
 
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">
@@ -400,15 +480,20 @@
 "use strict";
 /* ============================================================
    Movidekho — 2-person synced watching + video call.
-   Transport: PeerJS public cloud broker. Room code -> SHA-256
-   hash -> deterministic peer IDs (two slots: -a and -b).
-   The raw code never leaves the browser.
+   Transport: PeerJS public cloud broker. Peer IDs derive from
+   SHA-256(roomId + passkey) — two slots: -a and -b. In legacy
+   mode the room code is the roomId and the passkey is empty.
+   The passkey never appears in any URL; the raw values never
+   leave the browser.
    ============================================================ */
 
 const $ = id => document.getElementById(id);
 const els = {
   landing: $("landing"), room: $("room"),
-  name: $("nameInput"), code: $("codeInput"), joinBtn: $("joinBtn"), joinError: $("joinError"),
+  name: $("nameInput"), code: $("codeInput"), codeLabel: $("codeLabel"), joinBtn: $("joinBtn"), joinError: $("joinError"),
+  createBtn: $("createBtn"), createBox: $("createBox"), createPass: $("createPassInput"), createEnterBtn: $("createEnterBtn"),
+  guestBox: $("guestBox"), guestRoomId: $("guestRoomId"), pass: $("passInput"),
+  inviteBar: $("inviteBar"), inviteLink: $("inviteLink"), copyBtn: $("copyBtn"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
   stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), fileVideo: $("fileVideo"),
   remoteVideo: $("remoteVideo"), remoteWaiting: $("remoteWaiting"), localVideo: $("localVideo"),
@@ -427,6 +512,8 @@ let localStream = null;
 let mySlot = null;              // 'a' | 'b'
 let baseId = null;              // wt-<hash>
 let connected = false;
+let roomId = "", roomPasskey = "", linkMode = false, pendingRoomId = null;
+const SESSION_KEY = "movidekho-session";
 
 /* ---------- current source state ---------- */
 let source = { kind: null, ytId: null, url: null, host: false };   // kind: 'yt' | 'file' | 'device'
@@ -445,9 +532,11 @@ function showPartner(){
   els.partnerName.textContent = partnerName ? ("With " + partnerName) : "";
 }
 
-/* ---------- crypto: code -> peer id base ---------- */
-async function hashCode(code){
-  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("watchtogether::" + code));
+/* ---------- crypto: roomId + passkey -> peer id base ----------
+   The passkey is part of the hash input, so an invite link (which
+   carries only the roomId) can never produce these peer IDs. */
+async function hashRoom(rid, pass){
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("watchtogether::" + rid + "::" + (pass || "")));
   const hex = [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
   return "wt-" + hex.slice(0, 20);
 }
@@ -466,35 +555,118 @@ const ICE_SERVERS = [
 const PEER_OPTS = { debug: 0, config: { iceServers: ICE_SERVERS } };
 
 /* ============================================================
-   JOIN FLOW
+   JOIN FLOW — three ways in, one door:
+   - legacy: name + room code (roomId = the normalised code, passkey = "")
+   - guest:  opened an invite link (?r=<roomId>) → name + passkey
+   - host:   "Create a room" → generated roomId + chosen passkey
    ============================================================ */
 els.joinBtn.addEventListener("click", join);
 els.code.addEventListener("keydown", e => { if (e.key === "Enter") join(); });
 els.name.addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+els.pass.addEventListener("keydown", e => { if (e.key === "Enter") join(); });
 
-async function join(){
+function join(){
   const name = els.name.value.trim();
-  const code = els.code.value.trim().toLowerCase();   // normalised: "Code " and "code" = same room
   els.joinError.textContent = "";
   if (!name){ els.joinError.textContent = "Please enter your name."; return; }
-  if (!code){ els.joinError.textContent = "Please enter a room code."; return; }
-  myName = name;
+  if (linkRoomId) {
+    const pass = els.pass.value.trim();
+    if (!pass){ els.joinError.textContent = "Please enter the passkey your friend gave you."; return; }
+    enterRoom(name, linkRoomId, pass, false);
+  } else {
+    const code = els.code.value.trim().toLowerCase();   // normalised: "Code " and "code" = same room
+    if (!code){ els.joinError.textContent = "Please enter a room code."; return; }
+    enterRoom(name, code, "", true);
+  }
+}
+
+/* ---------- Create a room (Meet-style invite) ---------- */
+function randomRoomId(){
+  const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  const rnd = new Uint8Array(10);
+  crypto.getRandomValues(rnd);
+  return [...rnd].map(b => chars[b % chars.length]).join("");
+}
+function randomPasskey(){
+  const rnd = new Uint32Array(1);
+  crypto.getRandomValues(rnd);
+  return String(rnd[0] % 1000000).padStart(6, "0");
+}
+els.createBtn.addEventListener("click", () => {
+  pendingRoomId = randomRoomId();
+  els.createPass.value = randomPasskey();
+  els.createBox.classList.remove("hidden");
+  els.createBtn.classList.add("hidden");
+  els.joinError.textContent = "";
+  els.createPass.focus();
+  els.createPass.select();
+});
+els.createEnterBtn.addEventListener("click", () => {
+  const name = els.name.value.trim();
+  els.joinError.textContent = "";
+  if (!name){ els.joinError.textContent = "Please enter your name first."; return; }
+  const pass = els.createPass.value.trim();
+  if (!pass){ els.joinError.textContent = "Please keep a passkey — your friend will need it together with the link."; return; }
+  try { history.replaceState(null, "", "?r=" + encodeURIComponent(pendingRoomId)); } catch(e){}
+  enterRoom(name, pendingRoomId, pass, false);
+});
+
+/* ---------- shared entry: media, session save, slot claim ---------- */
+async function enterRoom(name, rid, pass, legacy){
+  myName = name; roomId = rid; roomPasskey = pass; linkMode = !legacy;
 
   els.joinBtn.disabled = true;
   els.joinBtn.textContent = "Joining…";
+  els.createEnterBtn.disabled = true;
 
   try {
     localStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
   } catch (e) {
     els.joinBtn.disabled = false; els.joinBtn.textContent = "Join room";
+    els.createEnterBtn.disabled = false;
     els.joinError.textContent = "Camera/microphone permission is needed for the call. Please allow it and try again.";
     return;
   }
   els.localVideo.srcObject = localStream;
 
-  baseId = await hashCode(code);
+  /* Remember for reload-rejoin. sessionStorage ONLY: it survives a
+     reload but is forgotten when the tab closes — nothing is kept
+     in localStorage. */
+  try {
+    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
+      name: name, roomId: rid, passkey: pass, legacy: !!legacy
+    }));
+  } catch(e){}
+
+  baseId = await hashRoom(rid, pass);
   tryClaimSlot("a");
 }
+
+/* ---------- invite link in the URL + reload rejoin ---------- */
+const urlRoom = new URLSearchParams(location.search).get("r");
+const linkRoomId = (urlRoom && /^[a-z0-9]{4,40}$/.test(urlRoom)) ? urlRoom : null;
+if (linkRoomId) {
+  // Guest mode: the room comes from the link; only name + passkey are asked.
+  els.code.classList.add("hidden");
+  els.codeLabel.classList.add("hidden");
+  els.createBtn.classList.add("hidden");
+  els.guestBox.classList.remove("hidden");
+  els.guestRoomId.textContent = linkRoomId;
+}
+
+/* Reload rejoin: a reload keeps sessionStorage, so if we were in a
+   room we walk straight back in (the browser will re-ask for
+   camera/mic permission — that's expected). A fresh invite link
+   for a DIFFERENT room wins over the saved session. */
+(function restoreSession(){
+  let saved = null;
+  try { saved = JSON.parse(sessionStorage.getItem(SESSION_KEY) || "null"); } catch(e){}
+  if (!saved || !saved.name || !saved.roomId) return;
+  if (linkRoomId && linkRoomId !== saved.roomId) return;
+  els.name.value = saved.name;
+  if (linkRoomId) els.pass.value = saved.passkey || "";
+  enterRoom(saved.name, saved.roomId, saved.passkey || "", !!saved.legacy);
+})();
 
 function tryClaimSlot(slot){
   mySlot = slot;
@@ -504,6 +676,10 @@ function tryClaimSlot(slot){
   p.on("open", () => {
     els.landing.classList.add("hidden");
     els.room.classList.remove("hidden");
+    if (linkMode) {
+      els.inviteLink.value = location.origin + location.pathname + "?r=" + encodeURIComponent(roomId);
+      els.inviteBar.classList.remove("hidden");
+    }
     wirePeer();
     if (slot === "b") connectToPartner();   // second joiner initiates
     else setStatus("Waiting for your partner…", false);
@@ -518,6 +694,7 @@ function tryClaimSlot(slot){
       if (slot === "a") { tryClaimSlot("b"); }
       else {
         els.joinBtn.disabled = false; els.joinBtn.textContent = "Join room";
+        els.createEnterBtn.disabled = false;
         els.joinError.textContent = "This room already has two people in it. Check the code, or wait for someone to leave.";
       }
     } else if (err.type === "peer-unavailable") {
@@ -574,7 +751,9 @@ function armConnectWatchdog(){
     connectWatchdog = null;
     if (connected || connectRetried) return;
     connectRetried = true;
-    setStatus("Still trying — check both phones use the same code", false);
+    setStatus(linkMode
+      ? "Still trying — check the passkey is right and both phones opened the same link"
+      : "Still trying — check both phones use the same code", false);
     connectToPartner();
   }, 12000);
 }
@@ -990,7 +1169,26 @@ els.camBtn.addEventListener("click", () => {
   tr.enabled = !tr.enabled;
   setBtn(els.camBtn, tr.enabled, "Camera on", "Camera off");
 });
-els.leaveBtn.addEventListener("click", () => location.reload());
+els.leaveBtn.addEventListener("click", () => {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
+  location.reload();
+});
+
+/* ---------- invite link copy ---------- */
+els.copyBtn.addEventListener("click", async () => {
+  const link = els.inviteLink.value;
+  let ok = false;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    try { await navigator.clipboard.writeText(link); ok = true; } catch(e){}
+  }
+  if (!ok) {   // fallback: select the field and use the legacy copy command
+    els.inviteLink.focus();
+    els.inviteLink.select();
+    try { ok = document.execCommand("copy"); } catch(e){}
+  }
+  els.copyBtn.textContent = ok ? "Copied ✓" : "Copy link";
+  setTimeout(() => { els.copyBtn.textContent = "Copy link"; }, 2000);
+});
 </script>
 </body>
 </html>
