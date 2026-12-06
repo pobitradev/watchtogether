@@ -141,6 +141,47 @@
   #createEnterBtn:active{transform:scale(.98)}
   #createEnterBtn:disabled{opacity:.55; cursor:wait}
 
+  /* ---------- Your rooms (remembered on this device) ---------- */
+  #myRooms{
+    margin-top:18px; padding:16px; border-radius:16px;
+    background:rgba(58,39,54,.35); border:1px solid var(--border);
+    animation:fadein .35s ease both;
+  }
+  #myRooms h3{
+    font-family:var(--font-display); font-style:italic; font-weight:600;
+    font-size:17px; letter-spacing:.2px; margin-bottom:4px;
+  }
+  #myRooms .sub{font-size:12.5px; color:var(--muted); line-height:1.5}
+  .roomrow{
+    display:flex; align-items:center; gap:8px; flex-wrap:wrap;
+    padding:10px; margin-top:10px; border-radius:12px;
+    background:rgba(14,8,12,.45); border:1px solid var(--border-strong);
+  }
+  .roomrow .rlink{
+    flex:1 1 100%; font-size:12.5px; color:var(--accent-soft);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .roomrow .rpass{font-size:13px; color:var(--muted)}
+  .roomrow .rpass b{color:var(--text); letter-spacing:.06em}
+  .rolebadge{
+    font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
+    padding:3px 9px; border-radius:999px; color:#fff;
+    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
+  }
+  .rolebadge.guest{background:rgba(58,39,54,.9); color:var(--muted); border:1px solid var(--border)}
+  .roomrow button{
+    padding:8px 13px; font-size:12.5px; font-weight:700; border-radius:999px;
+    background:rgba(58,39,54,.7); color:var(--text); border:1px solid var(--border);
+    transition:border-color .25s, background .25s, transform .15s;
+  }
+  .roomrow button:hover{border-color:rgba(217,138,161,.45)}
+  .roomrow button:active{transform:scale(.97)}
+  .roomrow button.reenter{
+    color:#fff; border-color:transparent;
+    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
+  }
+  .roomrow button.rremove{padding:8px 11px; color:var(--danger); border-color:rgba(255,138,122,.35)}
+
   /* ---------- Invite bar (inside the room) ---------- */
   .invitebar{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
@@ -159,15 +200,21 @@
     background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:10px; outline:none;
   }
   #inviteLink:focus{border-color:var(--accent-soft)}
-  #copyBtn{
+  #copyBtn, #copyPassBtn{
     padding:10px 18px; font-size:13.5px; font-weight:700; color:#fff; white-space:nowrap;
     border-radius:999px;
     background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
     box-shadow:0 8px 20px rgba(166,61,87,.3), inset 0 1px 0 rgba(255,255,255,.18);
     transition:transform .15s, filter .25s;
   }
-  #copyBtn:hover{filter:brightness(1.07)}
-  #copyBtn:active{transform:scale(.97)}
+  #copyBtn:hover, #copyPassBtn:hover{filter:brightness(1.07)}
+  #copyBtn:active, #copyPassBtn:active{transform:scale(.97)}
+  #invitePass{
+    flex:0 1 140px; min-width:100px; padding:10px 12px; font-size:13.5px; color:var(--text);
+    letter-spacing:.08em;
+    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:10px; outline:none;
+  }
+  #invitePass:focus{border-color:var(--accent-soft)}
   .invitebar .note{width:100%; font-size:12.5px; color:var(--muted); line-height:1.5}
 
   details.how{margin-top:22px; border-top:1px solid var(--border); padding-top:16px}
@@ -433,12 +480,18 @@
       <button id="createEnterBtn">Create &amp; enter room</button>
     </div>
 
+    <div id="myRooms" class="hidden">
+      <h3>Your rooms on this device</h3>
+      <p class="sub">Rooms you created or joined are remembered here — passkey included — so a reload or a closed tab can't lock you out of your own room.</p>
+      <div id="myRoomsList"></div>
+    </div>
+
     <details class="how">
       <summary>How it works &amp; limits</summary>
       <ul>
         <li>Both of you open this page, type the <b>same room code</b>, and the call connects by itself.</li>
         <li>Or tap <b>“Create a room”</b>: you get a Meet-style <b>invite link</b> plus a <b>passkey</b>. Send the link to your friend and share the passkey separately — the link alone can't connect anyone.</li>
-        <li>If the page reloads, you rejoin your room automatically (same tab only — closing the tab forgets it).</li>
+        <li>If the page reloads, you rejoin your room automatically — and you keep your own seat (host stays host). Rooms you create or join are also remembered under <b>“Your rooms on this device”</b>, passkey included, so you can re-enter even after closing the tab. Clearing browser data forgets them.</li>
         <li>Paste a <b>YouTube link</b> or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides.</li>
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
@@ -463,7 +516,10 @@
     <span class="lbl">Invite link</span>
     <input id="inviteLink" type="text" readonly>
     <button id="copyBtn">Copy link</button>
-    <span class="note">Send this link to your friend — and share the passkey separately. The link alone can't connect anyone.</span>
+    <span class="lbl">Passkey</span>
+    <input id="invitePass" type="text" readonly>
+    <button id="copyPassBtn">Copy passkey</button>
+    <span class="note">Send this link to your friend — and share the passkey separately. The link alone can't connect anyone. This room and its passkey are remembered under “Your rooms” on this device, so you can always get back in.</span>
   </div>
 
   <div class="stagewrap" id="stageWrap">
@@ -547,6 +603,8 @@ const els = {
   createBtn: $("createBtn"), createBox: $("createBox"), createPass: $("createPassInput"), createEnterBtn: $("createEnterBtn"),
   guestBox: $("guestBox"), guestRoomId: $("guestRoomId"), pass: $("passInput"),
   inviteBar: $("inviteBar"), inviteLink: $("inviteLink"), copyBtn: $("copyBtn"),
+  invitePass: $("invitePass"), copyPassBtn: $("copyPassBtn"),
+  myRooms: $("myRooms"), myRoomsList: $("myRoomsList"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
   stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
   stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), fileVideo: $("fileVideo"),
@@ -620,6 +678,116 @@ const ICE_SERVERS = [
 const PEER_OPTS = { debug: 0, config: { iceServers: ICE_SERVERS } };
 
 /* ============================================================
+   DEVICE MEMORY — rooms remembered on THIS device (localStorage)
+   Deliberately separate from the tab-scoped sessionStorage
+   rejoin: creating a room saves {roomId, passkey, name,
+   role:"host"} here, and a guest who successfully connects via
+   a link is saved with role:"guest". A saved role PINS the seat
+   on rejoin — host always reclaims slot -a, guest slot -b — so
+   after a reload you are recognised as yourself, never treated
+   as a stranger, and the passkey is never lost on your own phone.
+   ============================================================ */
+const ROOMS_KEY = "cinehook:rooms";
+const ROOMS_MAX = 10;
+let myRole = null;        // 'host' | 'guest' | null (no saved role)
+let pinnedSlot = null;    // 'a' | 'b' | null (null = first-come claiming)
+let claimRetryTimer = null, claimAttempts = 0;
+
+function loadRoomRecords(){
+  try {
+    const arr = JSON.parse(localStorage.getItem(ROOMS_KEY) || "[]");
+    if (!Array.isArray(arr)) return [];
+    return arr.filter(r => r && typeof r.roomId === "string" && (r.role === "host" || r.role === "guest"));
+  } catch(e) { return []; }
+}
+function saveRoomRecords(list){
+  try { localStorage.setItem(ROOMS_KEY, JSON.stringify(list.slice(0, ROOMS_MAX))); } catch(e){}
+}
+function getRoomRecord(rid){
+  const list = loadRoomRecords();
+  for (const r of list) if (r.roomId === rid) return r;
+  return null;
+}
+function rememberRoom(rid, pass, name, role){
+  if (!rid || !role) return;
+  const rest = loadRoomRecords().filter(r => r.roomId !== rid);
+  rest.unshift({ roomId: rid, passkey: pass || "", name: name || "", role: role, updatedAt: Date.now() });
+  saveRoomRecords(rest);
+  renderMyRooms();
+}
+function forgetRoom(rid){
+  saveRoomRecords(loadRoomRecords().filter(r => r.roomId !== rid));
+  renderMyRooms();
+}
+function roomLink(rid){
+  return location.origin + location.pathname + "?r=" + encodeURIComponent(rid);
+}
+
+/* "Your rooms on this device" — rows built with textContent only,
+   so a stored name or passkey can never inject markup. */
+function renderMyRooms(){
+  if (!els.myRooms || !els.myRoomsList) return;
+  const list = loadRoomRecords();
+  els.myRooms.classList.toggle("hidden", list.length === 0);
+  els.myRoomsList.textContent = "";
+  for (const rec of list) {
+    const row = document.createElement("div");
+    row.className = "roomrow";
+
+    const link = document.createElement("span");
+    link.className = "rlink";
+    link.textContent = roomLink(rec.roomId);
+    link.title = roomLink(rec.roomId);
+
+    const badge = document.createElement("span");
+    badge.className = "rolebadge" + (rec.role === "guest" ? " guest" : "");
+    badge.textContent = rec.role === "host" ? "Host" : "Guest";
+
+    const pass = document.createElement("span");
+    pass.className = "rpass";
+    pass.appendChild(document.createTextNode("Passkey "));
+    const pb = document.createElement("b");
+    pb.textContent = rec.passkey || "—";
+    pass.appendChild(pb);
+
+    const reBtn = document.createElement("button");
+    reBtn.type = "button";
+    reBtn.className = "reenter";
+    reBtn.textContent = "Re-enter";
+    reBtn.addEventListener("click", () => {
+      const nm = (rec.name || els.name.value || "").trim();
+      if (!nm) { els.joinError.textContent = "Please enter your name first."; els.name.focus(); return; }
+      els.name.value = nm;
+      els.joinError.textContent = "";
+      try { history.replaceState(null, "", "?r=" + encodeURIComponent(rec.roomId)); } catch(e){}
+      enterRoom(nm, rec.roomId, rec.passkey || "", false, rec.role === "host" ? "host" : undefined);
+    });
+
+    const cpBtn = document.createElement("button");
+    cpBtn.type = "button";
+    cpBtn.textContent = "Copy link";
+    cpBtn.addEventListener("click", () => copyText(roomLink(rec.roomId), cpBtn, "Copy link"));
+
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "rremove";
+    rmBtn.textContent = "✕";
+    rmBtn.title = "Forget this room on this device";
+    rmBtn.setAttribute("aria-label", "Forget this room on this device");
+    rmBtn.addEventListener("click", () => forgetRoom(rec.roomId));
+
+    row.appendChild(link);
+    row.appendChild(badge);
+    row.appendChild(pass);
+    row.appendChild(reBtn);
+    row.appendChild(cpBtn);
+    row.appendChild(rmBtn);
+    els.myRoomsList.appendChild(row);
+  }
+}
+renderMyRooms();
+
+/* ============================================================
    JOIN FLOW — three ways in, one door:
    - legacy: name + room code (roomId = the normalised code, passkey = "")
    - guest:  opened an invite link (?r=<roomId>) → name + passkey
@@ -673,12 +841,22 @@ els.createEnterBtn.addEventListener("click", () => {
   const pass = els.createPass.value.trim();
   if (!pass){ els.joinError.textContent = "Please keep a passkey — your friend will need it together with the link."; return; }
   try { history.replaceState(null, "", "?r=" + encodeURIComponent(pendingRoomId)); } catch(e){}
-  enterRoom(name, pendingRoomId, pass, false);
+  enterRoom(name, pendingRoomId, pass, false, "host");
 });
 
 /* ---------- shared entry: media, session save, slot claim ---------- */
-async function enterRoom(name, rid, pass, legacy){
+async function enterRoom(name, rid, pass, legacy, role){
   myName = name; roomId = rid; roomPasskey = pass; linkMode = !legacy;
+
+  /* Device memory decides the seat: a saved role (or "host" for a
+     room being created right now) pins the slot — host = -a,
+     guest = -b. No saved role = first-come claiming, as before. */
+  const rec = legacy ? null : getRoomRecord(rid);
+  myRole = role || (rec ? rec.role : null);
+  pinnedSlot = myRole === "host" ? "a" : (myRole === "guest" ? "b" : null);
+  claimAttempts = 0;
+  if (claimRetryTimer) { clearTimeout(claimRetryTimer); claimRetryTimer = null; }
+  if (role === "host") rememberRoom(rid, pass, name, "host");
 
   els.joinBtn.disabled = true;
   els.joinBtn.textContent = "Joining…";
@@ -694,9 +872,10 @@ async function enterRoom(name, rid, pass, legacy){
   }
   els.localVideo.srcObject = localStream;
 
-  /* Remember for reload-rejoin. sessionStorage ONLY: it survives a
-     reload but is forgotten when the tab closes — nothing is kept
-     in localStorage. */
+  /* Remember for reload-rejoin. sessionStorage: survives a reload
+     in this tab, forgotten when the tab closes. The room itself
+     (with its passkey and your role in it) is remembered
+     separately in localStorage device memory — cinehook:rooms. */
   try {
     sessionStorage.setItem(SESSION_KEY, JSON.stringify({
       name: name, roomId: rid, passkey: pass, legacy: !!legacy
@@ -705,7 +884,7 @@ async function enterRoom(name, rid, pass, legacy){
 
   baseId = await hashRoom(rid, pass);
   startChatHistory();   // load the last 24h of chat + keep polling for more
-  tryClaimSlot("a");
+  tryClaimSlot(pinnedSlot || "a");
 }
 
 /* ---------- invite link in the URL + reload rejoin ---------- */
@@ -740,10 +919,13 @@ function tryClaimSlot(slot){
   peer = p;
 
   p.on("open", () => {
+    claimAttempts = 0;
+    if (claimRetryTimer) { clearTimeout(claimRetryTimer); claimRetryTimer = null; }
     els.landing.classList.add("hidden");
     els.room.classList.remove("hidden");
     if (linkMode) {
       els.inviteLink.value = location.origin + location.pathname + "?r=" + encodeURIComponent(roomId);
+      els.invitePass.value = roomPasskey;
       els.inviteBar.classList.remove("hidden");
     }
     wirePeer();
@@ -757,7 +939,27 @@ function tryClaimSlot(slot){
   p.on("error", err => {
     if (err.type === "unavailable-id") {
       try { p.destroy(); } catch(e){}
-      if (slot === "a") { tryClaimSlot("b"); }
+      if (pinnedSlot) {
+        /* Our seat is pinned, but our own ghost registration from
+           before the reload may still be holding it for a few
+           seconds. Keep knocking on the SAME door (retry ~2s apart,
+           up to ~30s) instead of sliding into the other slot and
+           becoming a stranger in our own room. */
+        claimAttempts++;
+        if (claimAttempts <= 15) {
+          setStatus("Reclaiming your seat…", false);
+          els.joinBtn.textContent = "Reclaiming your seat…";
+          claimRetryTimer = setTimeout(() => {
+            claimRetryTimer = null;
+            tryClaimSlot(pinnedSlot);
+          }, 2000);
+        } else {
+          els.joinBtn.disabled = false; els.joinBtn.textContent = "Join room";
+          els.createEnterBtn.disabled = false;
+          els.joinError.textContent = "This room already has two people in it. Check the code, or wait for someone to leave.";
+        }
+      }
+      else if (slot === "a") { tryClaimSlot("b"); }
       else {
         els.joinBtn.disabled = false; els.joinBtn.textContent = "Join room";
         els.createEnterBtn.disabled = false;
@@ -835,6 +1037,10 @@ function setupConn(c){
   conn = c;
   c.on("open", () => {
     connected = true;
+    /* Device memory: a guest who actually got in via a link is now
+       saved as "guest" (the host's record stays "host"), so a later
+       rejoin reclaims the same seat and the passkey is never lost. */
+    if (linkMode && roomId) rememberRoom(roomId, roomPasskey, myName, myRole === "host" ? "host" : "guest");
     if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
     setStatus("Connected · in sync", true);
     els.remoteWaiting.textContent = "Connected — starting camera…";
@@ -1397,21 +1603,31 @@ function onFsChange(){
 document.addEventListener("fullscreenchange", onFsChange);
 document.addEventListener("webkitfullscreenchange", onFsChange);
 
-/* ---------- invite link copy ---------- */
-els.copyBtn.addEventListener("click", async () => {
-  const link = els.inviteLink.value;
+/* ---------- copy helpers (invite link + passkey) ---------- */
+async function copyText(text, btn, label){
   let ok = false;
   if (navigator.clipboard && navigator.clipboard.writeText) {
-    try { await navigator.clipboard.writeText(link); ok = true; } catch(e){}
+    try { await navigator.clipboard.writeText(text); ok = true; } catch(e){}
   }
-  if (!ok) {   // fallback: select the field and use the legacy copy command
-    els.inviteLink.focus();
-    els.inviteLink.select();
+  if (!ok) {   // fallback: hidden textarea + legacy copy command
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
     try { ok = document.execCommand("copy"); } catch(e){}
+    ta.remove();
   }
-  els.copyBtn.textContent = ok ? "Copied ✓" : "Copy link";
-  setTimeout(() => { els.copyBtn.textContent = "Copy link"; }, 2000);
-});
+  if (btn) {
+    btn.textContent = ok ? "Copied ✓" : label;
+    setTimeout(() => { btn.textContent = label; }, 2000);
+  }
+  return ok;
+}
+els.copyBtn.addEventListener("click", () => copyText(els.inviteLink.value, els.copyBtn, "Copy link"));
+els.copyPassBtn.addEventListener("click", () => copyText(els.invitePass.value, els.copyPassBtn, "Copy passkey"));
 </script>
 </body>
 </html>
