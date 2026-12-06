@@ -265,7 +265,10 @@
     border-color:rgba(217,138,161,.5);
     box-shadow:0 0 0 1px rgba(217,138,161,.35), 0 0 48px rgba(166,61,87,.38), 0 20px 50px rgba(0,0,0,.5);
   }
-  .stage iframe, .stage video.filevid{position:absolute; inset:0; width:100%; height:100%; border:0; background:#000}
+  /* The brightness swipe writes --bright on the stage; the filter sits
+     on the media surface itself, so it tints the rendered picture of
+     every player uniformly — YouTube iframe included. */
+  .stage iframe, .stage video.filevid{position:absolute; inset:0; width:100%; height:100%; border:0; background:#000; filter:brightness(var(--bright,1))}
   .stage .empty{
     position:absolute; inset:0; display:flex; flex-direction:column; gap:10px;
     align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:20px;
@@ -345,30 +348,120 @@
   }
   .stagewrap:-webkit-full-screen .camlabel{display:inline-block}
 
-  .controls{display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap}
+  /* ---------- Fullscreen chrome: exit button, rail handle, control pill ----------
+     Everything floating over the fullscreen view is "chrome": it
+     auto-fades to invisible after ~3s without touch (the .chrome-hidden
+     class, driven from JS) and any tap on the stage wrapper brings it
+     back. NOTHING else is ever parked on the movie. */
+  #fsExitBtn{
+    display:none; position:absolute; top:12px; left:12px; z-index:16;
+    width:42px; height:42px; border-radius:50%;
+    align-items:center; justify-content:center; color:var(--text); cursor:pointer;
+    background:rgba(27,27,27,.55);
+    -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
+    border:1px solid rgba(255,255,255,.28);
+    box-shadow:0 8px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);
+    transition:opacity .35s ease, transform .15s;
+  }
+  #fsExitBtn:active{transform:scale(.93)}
+  #fsExitBtn svg{width:19px; height:19px}
+  .stagewrap:fullscreen #fsExitBtn{display:flex}
+  .stagewrap:-webkit-full-screen #fsExitBtn{display:flex}
+
+  /* Retractable camera rail: a slim chevron handle rides the rail's
+     left edge. Tapping it collapses the strip to nothing (immersive
+     mode — the stage simply grows); the handle then hugs the right
+     edge so one more tap brings the cameras back. */
+  #railToggle{
+    display:none; position:absolute; top:50%; z-index:12;
+    transform:translateY(-50%);
+    right:calc(min(15%, 160px) + 4px);
+    width:22px; height:58px; border-radius:999px;
+    align-items:center; justify-content:center; color:var(--text); cursor:pointer;
+    background:rgba(27,27,27,.55);
+    -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
+    border:1px solid rgba(255,255,255,.25);
+    box-shadow:0 8px 22px rgba(0,0,0,.4);
+    transition:right .35s ease, opacity .35s ease, background .25s;
+  }
+  #railToggle svg{width:13px; height:13px; transition:transform .35s ease}
+  .stagewrap:fullscreen #railToggle{display:flex}
+  .stagewrap:-webkit-full-screen #railToggle{display:flex}
+  .stagewrap:fullscreen .camstrip,
+  .stagewrap:-webkit-full-screen .camstrip{transition:flex-basis .35s ease, max-width .35s ease, opacity .3s ease}
+  .stagewrap:fullscreen.railhidden,
+  .stagewrap:-webkit-full-screen.railhidden{gap:0}
+  .stagewrap:fullscreen.railhidden .camstrip,
+  .stagewrap:-webkit-full-screen.railhidden .camstrip{flex-basis:0; max-width:0; opacity:0; overflow:hidden}
+  .stagewrap:fullscreen.railhidden #railToggle,
+  .stagewrap:-webkit-full-screen.railhidden #railToggle{right:6px}
+  .stagewrap:fullscreen.railhidden #railToggle svg,
+  .stagewrap:-webkit-full-screen.railhidden #railToggle svg{transform:scaleX(-1)}
+
+  /* In fullscreen the control bar moves inside the stage wrapper and
+     becomes a floating glass pill along the bottom. */
+  .stagewrap:fullscreen .controls,
+  .stagewrap:-webkit-full-screen .controls{
+    position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
+    z-index:15; margin:0; padding:7px 9px; border-radius:999px;
+    background:rgba(27,27,27,.72); border:1px solid rgba(255,255,255,.14);
+    -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
+    box-shadow:0 16px 40px rgba(0,0,0,.5);
+    transition:opacity .35s ease;
+  }
+  #room .stagewrap:fullscreen .cbtn,
+  #room .stagewrap:-webkit-full-screen .cbtn{
+    background:transparent; border-color:transparent; box-shadow:none;
+    -webkit-backdrop-filter:none; backdrop-filter:none;
+    width:52px; height:50px;
+  }
+  #room .stagewrap:fullscreen .cbtn.off,
+  #room .stagewrap:-webkit-full-screen .cbtn.off{
+    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
+  }
+  #room .stagewrap:fullscreen .cbtn.leave,
+  #room .stagewrap:-webkit-full-screen .cbtn.leave{border-color:transparent}
+
+  /* auto-fade: chrome melts away while the movie plays untouched */
+  .stagewrap:fullscreen.chrome-hidden,
+  .stagewrap:-webkit-full-screen.chrome-hidden{cursor:none}
+  .stagewrap:fullscreen.chrome-hidden .controls,
+  .stagewrap:fullscreen.chrome-hidden .glasschat,
+  .stagewrap:fullscreen.chrome-hidden #fsExitBtn,
+  .stagewrap:fullscreen.chrome-hidden #railToggle,
+  .stagewrap:-webkit-full-screen.chrome-hidden .controls,
+  .stagewrap:-webkit-full-screen.chrome-hidden .glasschat,
+  .stagewrap:-webkit-full-screen.chrome-hidden #fsExitBtn,
+  .stagewrap:-webkit-full-screen.chrome-hidden #railToggle{opacity:0; pointer-events:none}
+
+  /* ---------- Control bar: ONE slim row of small icon buttons ----------
+     Rave-style minimal chrome: small Astryx tiles, clean inline SVG
+     icons, tiny labels. Muted/off state = burgundy fill + slash. */
+  .controls{display:flex; gap:6px; justify-content:center; margin-top:14px; flex-wrap:nowrap}
   .cbtn{
     position:relative;
-    min-width:60px; min-height:56px; padding:12px 14px; font-size:14px; font-weight:600;
+    width:58px; height:54px; padding:7px 2px 5px; font-weight:600;
     background:rgba(43,29,40,.66); color:var(--text);
     border:1px solid var(--border); border-radius:16px;
     -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
-    display:flex; flex-direction:column; align-items:center; gap:4px;
-    transition:border-color .25s, background .25s, transform .15s;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    transition:border-color .25s, background .25s, transform .15s, opacity .3s;
   }
   .cbtn:hover{border-color:rgba(217,138,161,.45)}
-  .cbtn:active{transform:scale(.97)}
-  .cbtn .ic{font-size:20px; line-height:1}
+  .cbtn:active{transform:scale(.95)}
+  .cbtn svg{width:21px; height:21px; flex:0 0 auto}
+  .cbtn .clabel{font-size:9.5px; font-weight:600; letter-spacing:.05em; color:var(--muted); line-height:1; white-space:nowrap}
+  .cbtn .slash{display:none}
   .cbtn.off{
     background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
     border-color:transparent; color:#fff;
     box-shadow:0 8px 20px rgba(166,61,87,.32);
   }
+  .cbtn.off .clabel{color:rgba(255,255,255,.88)}
+  .cbtn.off .slash{display:block}
   .cbtn.leave{background:transparent; border-color:rgba(255,138,122,.45); color:var(--danger)}
+  .cbtn.leave .clabel{color:var(--danger)}
   .cbtn.leave:hover{background:rgba(255,138,122,.08); border-color:var(--danger)}
-  .cbtn .badge{
-    position:absolute; top:6px; right:8px; width:11px; height:11px; border-radius:50%;
-    background:var(--warn); border:2px solid var(--bg);
-  }
 
   .srcbar, .chatbar{
     margin-top:18px;
@@ -409,14 +502,7 @@
   }
   #deviceBtn:hover{border-color:rgba(217,138,161,.45); background:rgba(58,39,54,.85)}
   .devhint{font-size:12.5px; color:var(--muted); line-height:1.55; margin-top:10px}
-  .devnote{
-    position:absolute; top:10px; left:50%; transform:translateX(-50%); z-index:6;
-    background:rgba(18,11,16,.85); color:var(--text); border:1px solid var(--border);
-    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
-    font-size:12.5px; font-weight:600; padding:7px 14px; border-radius:999px;
-    max-width:92%; text-align:center; pointer-events:none;
-  }
-  /* transient volume indicator, centred on the stage (swipe control) */
+  /* transient volume / brightness indicator, centred on the stage (swipe control) */
   .volind{
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:7;
     background:rgba(18,11,16,.85); color:var(--text); border:1px solid var(--border);
@@ -566,9 +652,10 @@
      fullscreen is active and presented as a floating glass panel;
      in the normal room layout it is the dedicated chat section.
      One list, one input, one send path — two presentations. */
+  @keyframes slidein-right{from{transform:translateX(26px); opacity:0} to{transform:translateX(0); opacity:1}}
   #chatPanel.fsoverlay{
-    position:absolute; z-index:20; left:10px; bottom:10px;
-    width:min(360px, calc(100% - 20px));
+    position:absolute; z-index:20; right:10px; bottom:10px;
+    width:min(320px, 78%);
     height:auto;
     max-height:min(72%, 540px);
     display:flex; flex-direction:column;
@@ -577,7 +664,10 @@
     -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4);
     border:1px solid rgba(255,255,255,.14); border-radius:18px;
     box-shadow:0 18px 44px rgba(0,0,0,.5);
-    animation:fadein .25s ease both;
+    animation:slidein-right .28s cubic-bezier(.22,.8,.3,1) both;
+  }
+  @media (orientation:portrait){
+    #chatPanel.fsoverlay{width:min(340px, 85%)}
   }
   #chatPanel.fsoverlay #chatList{max-height:none; flex:1 1 auto; min-height:70px}
   #chatPanel.fsoverlay .chatclose{display:block}
@@ -713,9 +803,8 @@
     <div id="ytHolder" class="hidden" style="position:absolute;inset:0"></div>
     <video id="fileVideo" class="filevid hidden" controls playsinline></video>
     <video id="deviceVideo" class="filevid hidden" autoplay playsinline></video>
-    <div id="deviceNote" class="devnote hidden">📺 Watching from your partner's device</div>
     <div id="volIndicator" class="volind hidden">🔊 70%</div>
-    <button id="glassChatBtn" class="glasschat" aria-label="Open chat"><span aria-hidden="true">💬</span><span id="glassChatBadge" class="gbadge hidden"></span></button>
+    <button id="glassChatBtn" class="glasschat" aria-label="Open chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="glassChatBadge" class="gbadge hidden"></span></button>
     <div id="chatPreview" class="chatprev hidden"><span class="pwho" id="chatPreviewWho"></span><span class="ptext" id="chatPreviewText"></span></div>
   </div>
 
@@ -730,14 +819,29 @@
       <span class="camlabel">You</span>
     </div>
   </div>
+
+  <button id="fsExitBtn" aria-label="Exit fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <button id="railToggle" aria-label="Hide or show the cameras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
   </div>
 
-  <div class="controls">
-    <button class="cbtn" id="micBtn"><span class="ic">🎙️</span><span>Mic on</span></button>
-    <button class="cbtn" id="camBtn"><span class="ic">📷</span><span>Camera on</span></button>
-    <button class="cbtn" id="syncBtn"><span class="ic">🔄</span><span>Sync now</span></button>
-    <button class="cbtn" id="fsBtn"><span class="ic">⛶</span><span>Fullscreen</span></button>
-    <button class="cbtn leave" id="leaveBtn"><span class="ic">🚪</span><span>Leave</span></button>
+  <div class="controls" id="controlsBar">
+    <button class="cbtn" id="micBtn" aria-label="Toggle microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M19 10.5a7 7 0 0 1-14 0"/><path d="M12 17.5V21"/><line class="slash" x1="4" y1="4" x2="20" y2="20"/></svg><span class="clabel">Mic</span></button>
+    <button class="cbtn" id="camBtn" aria-label="Toggle camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="12.5" height="12" rx="2.5"/><path d="M15 10.8 21.5 7v10L15 13.2"/><line class="slash" x1="4" y1="4" x2="20" y2="20"/></svg><span class="clabel">Camera</span></button>
+    <button class="cbtn" id="syncBtn" aria-label="Sync now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span class="clabel">Sync</span></button>
+    <button class="cbtn" id="fsBtn" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5H5.5a2 2 0 0 0-2 2V8"/><path d="M16 3.5h2.5a2 2 0 0 1 2 2V8"/><path d="M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M16 20.5h2.5a2 2 0 0 0 2-2V16"/></svg><span class="clabel">Fullscreen</span></button>
+    <button class="cbtn leave" id="leaveBtn" aria-label="Leave the room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2H9"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="clabel">Leave</span></button>
+  </div>
+
+  <div class="chatbar" id="chatPanel">
+    <div class="chathead">
+      <h3>Chat</h3>
+      <button id="chatCloseBtn" class="chatclose" aria-label="Close chat">✕</button>
+    </div>
+    <div id="chatList"><div class="emptychat">No messages yet — say hello 👋</div></div>
+    <div class="chatrow">
+      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off">
+      <button id="chatSendBtn">Send</button>
+    </div>
   </div>
 
   <div class="srcbar">
@@ -753,18 +857,6 @@
     </div>
     <p class="devhint">Device mode streams from one phone to the other, so clarity depends on the sender's internet upload speed. The file never leaves the phone except as this live stream to your partner.</p>
     <div id="srcMsg"></div>
-  </div>
-
-  <div class="chatbar" id="chatPanel">
-    <div class="chathead">
-      <h3>Chat</h3>
-      <button id="chatCloseBtn" class="chatclose" aria-label="Close chat">✕</button>
-    </div>
-    <div id="chatList"><div class="emptychat">No messages yet — say hello 👋</div></div>
-    <div class="chatrow">
-      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off">
-      <button id="chatSendBtn">Send</button>
-    </div>
   </div>
 
   <footer class="note">Private by design: only someone with your exact room code can find this room.<br>If anything gets stuck, both leave and rejoin with the same code.</footer>
@@ -794,13 +886,14 @@ const els = {
   myRooms: $("myRooms"), myRoomsList: $("myRoomsList"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
   stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
+  controlsBar: $("controlsBar"), fsExitBtn: $("fsExitBtn"), railToggle: $("railToggle"),
   stage: $("stage"), volInd: $("volIndicator"),
   stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), fileVideo: $("fileVideo"),
   remoteVideo: $("remoteVideo"), remoteWaiting: $("remoteWaiting"), localVideo: $("localVideo"),
   micBtn: $("micBtn"), camBtn: $("camBtn"), syncBtn: $("syncBtn"), leaveBtn: $("leaveBtn"),
   srcInput: $("srcInput"), loadBtn: $("loadBtn"), srcMsg: $("srcMsg"),
   deviceBtn: $("deviceBtn"), fileInput: $("fileInput"),
-  deviceVideo: $("deviceVideo"), deviceNote: $("deviceNote"),
+  deviceVideo: $("deviceVideo"),
   boot: $("bootLoader"),
   glassChatBtn: $("glassChatBtn"), glassChatBadge: $("glassChatBadge"),
   chatPreview: $("chatPreview"), chatPreviewWho: $("chatPreviewWho"), chatPreviewText: $("chatPreviewText"),
@@ -1214,6 +1307,7 @@ function wirePeer(){
       try { incoming.answer(); } catch(e){}
       incoming.on("stream", s => {
         els.deviceVideo.srcObject = s;
+        try { els.deviceVideo.autoplay = true; els.deviceVideo.playsInline = true; } catch(e){}
         if (source.kind === "device" && !source.host) showDeviceStage();
         els.deviceVideo.play().catch(()=>{});
       });
@@ -1293,6 +1387,7 @@ function wireCall(mc){
 function onPartnerGone(){
   if (!connected) return;
   connected = false;
+  deviceAwaitingFrame = false;
   partnerName = ""; showPartner();
   els.remoteVideo.srcObject = null;
   els.remoteWaiting.classList.remove("hidden");
@@ -1375,9 +1470,9 @@ function applyLoad(msg){
 function setSource(src){
   const wasDeviceHost = source.kind === "device" && source.host;
   source = src;
+  setBrightness(1);   // every new source starts from a clean, untouched picture
   els.stageEmpty.classList.add("hidden");
   if (!(src.kind === "device" && !src.host)) els.deviceVideo.classList.add("hidden");
-  if (src.kind !== "device") els.deviceNote.classList.add("hidden");
   if (wasDeviceHost && !(src.kind === "device" && src.host)) stopMovieStream();
   if (src.kind === "yt") {
     els.fileVideo.classList.add("hidden");
@@ -1398,7 +1493,6 @@ function setSource(src){
       // My file, my controls — it plays here and captureStream mirrors it
       // to the partner. The file itself never leaves this device.
       els.deviceVideo.classList.add("hidden");
-      els.deviceNote.classList.add("hidden");
       els.fileVideo.classList.remove("hidden");
       suppress();
       els.fileVideo.src = src.url;
@@ -1412,11 +1506,24 @@ function setSource(src){
   }
 }
 
+/* Receiver side of device mode: the stage stays CLEAN BLACK until
+   the partner's movie actually starts playing — no banner or text
+   is ever parked on the picture. The wait is reported through the
+   status pill ABOVE the stage instead. */
+let deviceAwaitingFrame = false;
 function showDeviceStage(){
   els.deviceVideo.classList.remove("hidden");
-  els.deviceNote.textContent = "📺 Watching from your partner's device";
-  els.deviceNote.classList.remove("hidden");
+  try { els.deviceVideo.autoplay = true; els.deviceVideo.playsInline = true; } catch(e){}
+  if (els.deviceVideo.srcObject && els.deviceVideo.readyState >= 3) { deviceFrameStarted(); return; }
+  deviceAwaitingFrame = true;
+  if (connected) setStatus("Waiting for partner's movie…", true);
 }
+function deviceFrameStarted(){
+  if (!deviceAwaitingFrame) return;
+  deviceAwaitingFrame = false;
+  if (connected) setStatus("Connected · in sync", true);
+}
+els.deviceVideo.addEventListener("playing", deviceFrameStarted);
 
 /* ============================================================
    DEVICE MODE — stream a local file to the partner
@@ -1858,13 +1965,13 @@ els.micBtn.addEventListener("click", () => {
   if (!localStream) return;
   const tr = localStream.getAudioTracks()[0]; if (!tr) return;
   tr.enabled = !tr.enabled;
-  setBtn(els.micBtn, tr.enabled, "Mic on", "Muted");
+  setBtn(els.micBtn, tr.enabled, "Mic", "Muted");
 });
 els.camBtn.addEventListener("click", () => {
   if (!localStream) return;
   const tr = localStream.getVideoTracks()[0]; if (!tr) return;
   tr.enabled = !tr.enabled;
-  setBtn(els.camBtn, tr.enabled, "Camera on", "Camera off");
+  setBtn(els.camBtn, tr.enabled, "Camera", "Off");
 });
 els.leaveBtn.addEventListener("click", () => {
   try { sessionStorage.removeItem(SESSION_KEY); } catch(e){}
@@ -1929,16 +2036,80 @@ function onFsChange(){
   /* Covers every entry/exit path (button, Esc, system back): lock to
      landscape while fullscreen is up, release it when it ends — and
      move the one chat panel between its overlay and section homes. */
-  if (active) { lockLandscape(); placeChatForFullscreen(); }
-  else { unlockOrientation(); placeChatForRoom(); }
+  if (active) { lockLandscape(); placeChatForFullscreen(); placeControlsForFullscreen(); pokeChrome(); }
+  else {
+    unlockOrientation();
+    stopChromeTimer();
+    els.stageWrap.classList.remove("chrome-hidden");
+    placeChatForRoom();
+    placeControlsForRoom();
+  }
 }
+
+/* The control bar joins the fullscreen view as a floating glass pill:
+   the same node moves inside the stage wrapper on entry and back to
+   its home under the cameras on exit. */
+function placeControlsForFullscreen(){
+  els.stageWrap.appendChild(els.controlsBar);
+}
+function placeControlsForRoom(){
+  try { els.room.insertBefore(els.controlsBar, els.chatPanel); }
+  catch(e) { try { els.room.appendChild(els.controlsBar); } catch(e2){} }
+}
+
+/* The on-screen way out of fullscreen (Esc / system back also work,
+   but a phone in landscape needs a visible door). */
+els.fsExitBtn.addEventListener("click", () => {
+  if (!fsActive()) return;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  if (exit) exit.call(document);
+});
+
+/* ---------- Fullscreen chrome auto-fade ----------
+   In fullscreen, all chrome (control pill, exit button, glass chat
+   button, rail handle) fades away after ~3s untouched so the movie
+   owns the screen; any tap on the stage wrapper brings it back and
+   restarts the timer. Outside fullscreen nothing ever fades. */
+let chromeTimer = null;
+function stopChromeTimer(){ if (chromeTimer) { clearTimeout(chromeTimer); chromeTimer = null; } }
+function restartChromeTimer(){
+  stopChromeTimer();
+  chromeTimer = setTimeout(() => {
+    chromeTimer = null;
+    if (!fsActive()) return;
+    if (chatOverlayOpen) { restartChromeTimer(); return; }   // don't strand the exit while chatting
+    els.stageWrap.classList.add("chrome-hidden");
+  }, 3000);
+}
+function pokeChrome(){
+  if (!fsActive()) return;
+  els.stageWrap.classList.remove("chrome-hidden");
+  restartChromeTimer();
+}
+els.stageWrap.addEventListener("pointerdown", () => { pokeChrome(); });
+els.stageWrap.addEventListener("pointermove", () => {
+  if (fsActive() && els.stageWrap.classList.contains("chrome-hidden")) pokeChrome();
+});
+
+/* ---------- Retractable camera rail ----------
+   The chevron handle on the rail's left edge slides the cameras
+   away for a full-width movie; the slim handle stays at the edge
+   to bring them back. The choice is remembered for the session. */
+let railCollapsed = false;
+els.railToggle.addEventListener("click", () => {
+  railCollapsed = !railCollapsed;
+  els.stageWrap.classList.toggle("railhidden", railCollapsed);
+  pokeChrome();
+});
 document.addEventListener("fullscreenchange", onFsChange);
 document.addEventListener("webkitfullscreenchange", onFsChange);
 
 /* ============================================================
-   SWIPE VOLUME (MX Player style) — a vertical drag on the RIGHT
+   STAGE SWIPES (MX Player style) — a vertical drag on the RIGHT
    half of the stage changes THIS device's volume: up = louder,
-   down = quieter. It is never sent to the partner (volume is a
+   down = quieter; a vertical drag on the LEFT half changes
+   brightness (see setBrightness below). Neither is ever sent to
+   the partner (both are per-device comfort settings). Volume is a
    per-device comfort setting, not part of the sync). A plain tap
    does nothing — the drag must pass a small threshold first, so
    the video's own controls and taps behave exactly as before.
@@ -1966,9 +2137,8 @@ function currentVolume01(){
   return null;
 }
 let volIndTimer = null, volIndHideTimer = null;
-function showVolumeIndicator(f){
-  const pct = Math.round(Math.min(1, Math.max(0, f)) * 100);
-  els.volInd.textContent = (pct === 0 ? "🔇 " : "🔊 ") + pct + "%";
+function showStageIndicator(text){
+  els.volInd.textContent = text;
   els.volInd.classList.remove("hidden");
   els.volInd.classList.remove("fade");
   if (volIndTimer) clearTimeout(volIndTimer);
@@ -1977,6 +2147,25 @@ function showVolumeIndicator(f){
     els.volInd.classList.add("fade");
     volIndHideTimer = setTimeout(() => els.volInd.classList.add("hidden"), 400);
   }, 800);
+}
+function showVolumeIndicator(f){
+  const pct = Math.round(Math.min(1, Math.max(0, f)) * 100);
+  showStageIndicator((pct === 0 ? "🔇 " : "🔊 ") + pct + "%");
+}
+
+/* Brightness (MX Player pattern, the volume swipe's mirror image):
+   a CSS filter on the stage's media surface — the iframe / video
+   elements themselves — so it tints the rendered picture of EVERY
+   player uniformly, YouTube included. 1 = the untouched picture;
+   the working range is 0.4–1.3. Per-device only, never synced,
+   and reset to 100% whenever a new source loads (see setSource). */
+let brightness = 1;
+function setBrightness(f){
+  brightness = Math.min(1.3, Math.max(0.4, f));
+  try { els.stage.style.setProperty("--bright", brightness.toFixed(3)); } catch(e){}
+}
+function showBrightnessIndicator(){
+  showStageIndicator("☀ " + Math.round(brightness * 100) + "%");
 }
 function applyVolume01(f){
   f = Math.min(1, Math.max(0, f));
@@ -1994,29 +2183,39 @@ function applyVolume01(f){
   showVolumeIndicator(f);
 }
 
-let volDrag = null;   // { startY, height, startVol, active }
+/* One drag system, two halves: RIGHT half = volume, LEFT half =
+   brightness. A plain tap never becomes either — the drag must
+   first pass the same 10px threshold — so taps (including the
+   tap that wakes the fullscreen chrome, which listens on the
+   wrapper) and the video's own controls behave exactly as before. */
+let stageDrag = null;   // { kind:'vol'|'bright', startY, height, startVal, active }
 els.stage.addEventListener("pointerdown", e => {
   try {
     // Taps/drags starting on the glass chat button or the message
-    // preview are theirs — never the start of a volume swipe.
-    if (e.target && e.target.closest && e.target.closest(".glasschat, .chatprev")) { volDrag = null; return; }
+    // preview are theirs — never the start of a swipe.
+    if (e.target && e.target.closest && e.target.closest(".glasschat, .chatprev")) { stageDrag = null; return; }
     const rect = els.stage.getBoundingClientRect();
-    if ((e.clientX - rect.left) < rect.width / 2) { volDrag = null; return; }   // right half only
-    const v = currentVolume01();
-    volDrag = { startY: e.clientY, height: rect.height || 1, startVol: (v == null ? 0.7 : v), active: false };
-  } catch(err) { volDrag = null; }
+    if ((e.clientX - rect.left) >= rect.width / 2) {
+      const v = currentVolume01();
+      stageDrag = { kind: "vol", startY: e.clientY, height: rect.height || 1, startVal: (v == null ? 0.7 : v), active: false };
+    } else {
+      stageDrag = { kind: "bright", startY: e.clientY, height: rect.height || 1, startVal: brightness, active: false };
+    }
+  } catch(err) { stageDrag = null; }
 });
 els.stage.addEventListener("pointermove", e => {
-  if (!volDrag) return;
-  const dy = volDrag.startY - e.clientY;   // up is positive = louder
-  if (!volDrag.active && Math.abs(dy) < 10) return;   // a tap is not a swipe
-  volDrag.active = true;
-  applyVolume01(volDrag.startVol + dy / (volDrag.height * 0.8));
+  if (!stageDrag) return;
+  const dy = stageDrag.startY - e.clientY;   // up is positive = louder / brighter
+  if (!stageDrag.active && Math.abs(dy) < 10) return;   // a tap is not a swipe
+  stageDrag.active = true;
+  const delta = dy / (stageDrag.height * 0.8);
+  if (stageDrag.kind === "vol") applyVolume01(stageDrag.startVal + delta);
+  else { setBrightness(stageDrag.startVal + delta * 0.9); showBrightnessIndicator(); }
 });
-function endVolDrag(){ volDrag = null; }
-els.stage.addEventListener("pointerup", endVolDrag);
-els.stage.addEventListener("pointercancel", endVolDrag);
-els.stage.addEventListener("pointerleave", endVolDrag);
+function endStageDrag(){ stageDrag = null; }
+els.stage.addEventListener("pointerup", endStageDrag);
+els.stage.addEventListener("pointercancel", endStageDrag);
+els.stage.addEventListener("pointerleave", endStageDrag);
 
 /* ---------- copy helpers (invite link + passkey) ---------- */
 async function copyText(text, btn, label){
