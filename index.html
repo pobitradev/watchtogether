@@ -162,26 +162,28 @@
   .stage .empty .big{font-size:42px; filter:drop-shadow(0 6px 16px rgba(166,61,87,.45))}
   .stage .empty p{font-size:15px; line-height:1.55; max-width:420px}
 
-  /* remote video PiP */
-  #remoteWrap{
-    position:absolute; right:10px; bottom:10px; width:34%; max-width:230px; aspect-ratio:3/4;
-    border-radius:14px; overflow:hidden; background:#000; z-index:5;
-    border:1.5px solid rgba(255,255,255,.35);
-    box-shadow:0 10px 26px rgba(0,0,0,.5);
+  /* camera strip — lives BELOW the stage so the two faces
+     never cover the movie while it plays */
+  .camstrip{
+    display:flex; gap:10px; margin-top:12px; height:132px;
   }
-  @media (min-width:700px){ #remoteWrap{aspect-ratio:4/3; width:24%} }
+  #remoteWrap{
+    position:relative; flex:1 1 0; min-width:0; height:100%;
+    border-radius:14px; overflow:hidden; background:#000;
+    border:1.5px solid rgba(255,255,255,.28);
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
+  }
   #remoteWrap video{width:100%; height:100%; object-fit:cover}
   #remoteWrap .waiting{
     position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     color:var(--muted); font-size:12.5px; text-align:center; padding:8px; background:var(--bg2);
   }
   #localWrap{
-    position:absolute; left:10px; bottom:10px; width:22%; max-width:130px; aspect-ratio:3/4;
-    border-radius:14px; overflow:hidden; background:#000; z-index:5;
-    border:1.5px solid rgba(255,255,255,.22);
-    box-shadow:0 10px 26px rgba(0,0,0,.5);
+    position:relative; flex:0 0 30%; max-width:180px; height:100%;
+    border-radius:14px; overflow:hidden; background:#000;
+    border:1.5px solid rgba(255,255,255,.18);
+    box-shadow:0 10px 26px rgba(0,0,0,.45);
   }
-  @media (min-width:700px){ #localWrap{aspect-ratio:4/3} }
   #localWrap video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
 
   .controls{display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap}
@@ -345,7 +347,9 @@
     <video id="fileVideo" class="filevid hidden" controls playsinline></video>
     <video id="deviceVideo" class="filevid hidden" autoplay playsinline></video>
     <div id="deviceNote" class="devnote hidden">📺 Watching from your partner's device</div>
+  </div>
 
+  <div class="camstrip" id="camStrip">
     <div id="remoteWrap">
       <video id="remoteVideo" autoplay playsinline></video>
       <div class="waiting" id="remoteWaiting">Partner's camera<br>will appear here</div>
@@ -448,6 +452,19 @@ async function hashCode(code){
   return "wt-" + hex.slice(0, 20);
 }
 
+/* ---------- ICE: STUN + free public TURN (OpenRelay by Metered) ----------
+   Mobile carriers often sit behind strict NAT: the broker registers fine
+   but a STUN-only peer connection never opens. TURN relays fix that. */
+const ICE_SERVERS = [
+  { urls: "stun:stun.l.google.com:19302" },
+  { urls: "stun:openrelay.metered.ca:80" },
+  { urls: "turn:openrelay.metered.ca:80", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:80?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turn:openrelay.metered.ca:443", username: "openrelayproject", credential: "openrelayproject" },
+  { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
+];
+const PEER_OPTS = { debug: 0, config: { iceServers: ICE_SERVERS } };
+
 /* ============================================================
    JOIN FLOW
    ============================================================ */
@@ -457,7 +474,7 @@ els.name.addEventListener("keydown", e => { if (e.key === "Enter") join(); });
 
 async function join(){
   const name = els.name.value.trim();
-  const code = els.code.value.trim();
+  const code = els.code.value.trim().toLowerCase();   // normalised: "Code " and "code" = same room
   els.joinError.textContent = "";
   if (!name){ els.joinError.textContent = "Please enter your name."; return; }
   if (!code){ els.joinError.textContent = "Please enter a room code."; return; }
@@ -481,7 +498,7 @@ async function join(){
 
 function tryClaimSlot(slot){
   mySlot = slot;
-  const p = new Peer(baseId + "-" + slot, { debug: 0 });
+  const p = new Peer(baseId + "-" + slot, PEER_OPTS);
   peer = p;
 
   p.on("open", () => {
@@ -491,6 +508,9 @@ function tryClaimSlot(slot){
     if (slot === "b") connectToPartner();   // second joiner initiates
     else setStatus("Waiting for your partner…", false);
   });
+
+  // Broker socket dropped (network hiccup) — re-register with the same ID.
+  p.on("disconnected", () => { try { p.reconnect(); } catch(e){} });
 
   p.on("error", err => {
     if (err.type === "unavailable-id") {
@@ -535,12 +555,28 @@ function wirePeer(){
   peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
 }
 
+let connectWatchdog = null, connectRetried = false;
 function connectToPartner(){
   if (!peer || peer.destroyed) return;
   const c = peer.connect(baseId + "-a", { reliable: true });
   setupConn(c);
   const mc = peer.call(baseId + "-a", localStream);
   if (mc) { call = mc; wireCall(mc); }
+  armConnectWatchdog();
+}
+
+/* If the data connection hasn't opened in ~12s (strict NAT, sleepy network),
+   retry the connection once and say plainly what to check. The pill still
+   only turns green on a real open — nothing here fakes "Connected". */
+function armConnectWatchdog(){
+  if (connectWatchdog) clearTimeout(connectWatchdog);
+  connectWatchdog = setTimeout(() => {
+    connectWatchdog = null;
+    if (connected || connectRetried) return;
+    connectRetried = true;
+    setStatus("Still trying — check both phones use the same code", false);
+    connectToPartner();
+  }, 12000);
 }
 
 let reconnectTimer = null;
@@ -554,6 +590,7 @@ function setupConn(c){
   conn = c;
   c.on("open", () => {
     connected = true;
+    if (connectWatchdog) { clearTimeout(connectWatchdog); connectWatchdog = null; }
     setStatus("Connected · in sync", true);
     els.remoteWaiting.textContent = "Connected — starting camera…";
     send({ t: "hello", name: myName });
