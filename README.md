@@ -1,4 +1,4 @@
-# WatchTogether
+# Pobitra (WatchTogether)
 
 Private two-person watch-together web app (single static `index.html`): PeerJS video call + synced YouTube / direct-video playback. Room code → SHA-256 hash → deterministic PeerJS IDs (`-a` / `-b` slots). No server, no accounts, no secrets in the bundle.
 
