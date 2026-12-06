@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pobitra — watch together, apart</title>
+<title>Movidekho — watch together, apart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
@@ -300,11 +300,11 @@
 <!-- ================= LANDING ================= -->
 <div id="landing">
   <div class="card">
-    <div class="logo">Pobitra</div>
+    <div class="logo">Movidekho</div>
     <p class="tagline">A private room for two.<br>Video call + watch anything in perfect sync.</p>
 
     <label for="nameInput">Your name</label>
-    <input id="nameInput" class="field" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Pobitra">
+    <input id="nameInput" class="field" type="text" maxlength="30" autocomplete="name" placeholder="e.g. Arif">
 
     <label for="codeInput">Room code — a secret word you both agree on</label>
     <input id="codeInput" class="field" type="text" maxlength="60" autocomplete="off" placeholder="e.g. our-secret-word">
@@ -330,7 +330,7 @@
 <!-- ================= ROOM ================= -->
 <div id="room" class="hidden">
   <header class="bar">
-    <div class="brand">Pobitra</div>
+    <div class="brand">Movidekho</div>
     <div id="statusPill" class="pill"><span class="dot"></span><span id="statusText">Waiting for your partner…</span></div>
     <div class="spacer"></div>
     <div id="partnerName"></div>
@@ -395,7 +395,7 @@
 <script>
 "use strict";
 /* ============================================================
-   Pobitra — 2-person synced watching + video call.
+   Movidekho — 2-person synced watching + video call.
    Transport: PeerJS public cloud broker. Room code -> SHA-256
    hash -> deterministic peer IDs (two slots: -a and -b).
    The raw code never leaves the browser.
