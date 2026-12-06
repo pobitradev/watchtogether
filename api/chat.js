@@ -53,7 +53,7 @@ function readBody(req) {
     let data = "";
     req.on("data", chunk => {
       data += chunk;
-      if (data.length > 100000) req.destroy();
+      if (data.length > 100000) { req.destroy(); resolve(null); }   // settle the promise — a destroyed stream never fires "end"
     });
     req.on("end", () => {
       try { resolve(data ? JSON.parse(data) : null); } catch (e) { resolve(null); }
@@ -88,7 +88,9 @@ module.exports = async (req, res) => {
         res.status(400).json({ error: "bad name" });
         return;
       }
-      if (typeof text !== "string" || text.length === 0 || text.length > 2000) {
+      if (typeof text !== "string" || text.length === 0 || text.length > 4096) {
+        // 4096: a max-length (500-char) message, worst-case UTF-8,
+        // plus its reply quote, AES-GCM wrapped and base64'd.
         res.status(400).json({ error: "bad text" });
         return;
       }

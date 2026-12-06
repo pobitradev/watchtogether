@@ -6,52 +6,47 @@
 <title>Cinehook — watch together, apart</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="description" content="A private two-person room: video call + perfectly synced watching. No install, no account.">
 <style>
   :root{
-    --bg:#120b10;              /* near-black plum */
-    --bg2:#1a1118;
-    --surface:#2b1d28;
-    --surface2:#3a2736;
-    --text:#f7efe9;            /* warm ivory */
-    --muted:#c4a9b4;
-    --border:rgba(217,138,161,.20);
-    --border-strong:#4a3345;
-    --accent:#a63d57;          /* burgundy — brand / primary actions */
-    --accent-deep:#7c2940;
-    --accent-hi:#bc4f6e;
-    --accent-soft:#d98aa1;
-    --ok:#2fe89b;              /* vivid green = connected / in-sync ONLY */
-    --warn:#ffcf4d;
-    --danger:#ff8a7a;
+    /* META ASTRYX skin — flat neutrals, 1px bezels, Figtree for
+       everything including the wordmark. Burgundy is this app's
+       accent (it takes the place vivid green holds in the
+       ProxyPulse design): primary actions, connected/active
+       states, highlights. No glows, no glass, no plum. */
+    --bg:#1B1B1B;
+    --bg2:#202020;
+    --surface:#262626;
+    --surface2:#2e2e2e;
+    --text:#f4f4f4;
+    --muted:#a8a8a8;
+    --border:#3d3d3d;
+    --border-strong:#4a4a4a;
+    --accent:#7a2233;          /* burgundy — primary / brand */
+    --accent-deep:#5c1826;
+    --accent-hi:#a53047;
+    --accent-soft:#d29aa7;     /* light burgundy tint — accent text on dark */
+    --ok:#a53047;              /* connected / in-sync = burgundy here, never green */
+    --warn:#dfa63f;            /* muted amber — warnings */
+    --danger:#e58e7e;          /* light muted red — errors, clearly lighter than the accent */
     --radius:20px;
-    --shadow:0 24px 60px rgba(0,0,0,.55);
-    --font-display:"Playfair Display","Didot",Georgia,"Times New Roman",serif;
-    --font-body:"Inter","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --shadow:none;
+    --font-display:"Figtree","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
+    --font-body:"Figtree","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
   body{
-    background:
-      radial-gradient(900px 520px at 50% -8%, rgba(166,61,87,.30), rgba(166,61,87,0) 60%),
-      radial-gradient(1100px 800px at 50% 118%, rgba(74,40,66,.45), rgba(74,40,66,0) 62%),
-      radial-gradient(120% 90% at 50% 45%, rgba(0,0,0,0) 52%, rgba(0,0,0,.52) 100%),
-      var(--bg);
-    background-attachment:fixed;
+    background:var(--bg);
     color:var(--text);
     font-family:var(--font-body);
     min-height:100dvh;
     display:flex; flex-direction:column;
     -webkit-font-smoothing:antialiased;
   }
-  /* subtle film grain over everything (purely decorative) */
-  body::before{
-    content:""; position:fixed; inset:0; z-index:0; pointer-events:none; opacity:.05;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
-  }
   #landing,#room{position:relative; z-index:1}
-  ::selection{background:rgba(166,61,87,.55); color:#fff}
+  ::selection{background:rgba(122,34,51,.65); color:#fff}
   button{font-family:inherit;cursor:pointer;border:none;border-radius:12px}
   button:focus-visible, a:focus-visible{outline:2px solid var(--accent-soft); outline-offset:2px}
   input{font-family:inherit}
@@ -69,24 +64,18 @@
   }
   .card{
     width:100%; max-width:420px;
-    background:linear-gradient(165deg, rgba(58,39,54,.82), rgba(30,19,28,.92));
-    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px);
-    border:1px solid var(--border); border-radius:26px;
+    background:var(--surface);
+    border:1px solid var(--border); border-radius:20px;
     padding:34px 26px 28px;
-    box-shadow:var(--shadow), inset 0 1px 0 rgba(255,255,255,.07);
     animation:rise .6s cubic-bezier(.22,.8,.3,1) both;
   }
   .logo{
-    font-family:var(--font-display); font-size:46px; font-weight:700;
-    letter-spacing:.5px; text-align:center; line-height:1.1; color:var(--text);
-  }
-  .logo::before{
-    content:"✦"; display:block; font-family:var(--font-body); font-size:13px;
-    color:var(--accent-soft); letter-spacing:0; margin-bottom:10px; opacity:.9;
+    font-family:var(--font-display); font-size:44px; font-weight:800;
+    letter-spacing:.2px; text-align:center; line-height:1.1; color:var(--text);
   }
   .logo::after{
-    content:""; display:block; width:54px; height:1px; margin:14px auto 0;
-    background:linear-gradient(90deg, transparent, var(--accent-soft), transparent);
+    content:""; display:block; width:46px; height:3px; margin:14px auto 0;
+    border-radius:2px; background:var(--accent);
   }
   .tagline{text-align:center; color:var(--muted); margin:12px 0 24px; font-size:15px; line-height:1.55}
   label{
@@ -95,19 +84,18 @@
   }
   .field{
     width:100%; padding:15px; font-size:17px; color:var(--text);
-    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:14px; outline:none;
+    background:#1B1B1B; border:1px solid var(--border-strong); border-radius:14px; outline:none;
     transition:border-color .25s, box-shadow .25s;
   }
-  .field::placeholder{color:rgba(196,169,180,.5)}
-  .field:focus{border-color:var(--accent-soft); box-shadow:0 0 0 4px rgba(166,61,87,.18)}
+  .field::placeholder{color:rgba(168,168,168,.55)}
+  .field:focus{border-color:var(--accent-soft); box-shadow:0 0 0 3px rgba(122,34,51,.35)}
   #joinBtn{
     width:100%; margin-top:24px; padding:16px; font-size:17px; font-weight:700;
     border-radius:999px; color:#fff; letter-spacing:.2px;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
-    box-shadow:0 12px 26px rgba(166,61,87,.35), inset 0 1px 0 rgba(255,255,255,.20);
-    transition:transform .15s, box-shadow .25s, filter .25s;
+    background:var(--accent);
+    transition:transform .15s, background .25s, filter .25s;
   }
-  #joinBtn:hover{filter:brightness(1.07)}
+  #joinBtn:hover{background:var(--accent-hi)}
   #joinBtn:active{transform:scale(.98)}
   #joinBtn:disabled{opacity:.55; cursor:wait}
   .hint{font-size:13px; color:var(--muted); line-height:1.55; margin-top:16px; text-align:center}
@@ -117,14 +105,14 @@
   #createBtn{
     width:100%; margin-top:14px; padding:14px; font-size:15.5px; font-weight:700;
     border-radius:999px; color:var(--text);
-    background:rgba(58,39,54,.55); border:1px solid var(--border);
+    background:var(--surface2); border:1px solid var(--border);
     transition:border-color .25s, background .25s, transform .15s;
   }
-  #createBtn:hover{border-color:rgba(217,138,161,.45); background:rgba(58,39,54,.85)}
+  #createBtn:hover{border-color:var(--border-strong); background:#333333}
   #createBtn:active{transform:scale(.98)}
   #createBox, #guestBox{
     margin-top:18px; padding:16px; border-radius:16px;
-    background:rgba(166,61,87,.10); border:1px solid var(--border);
+    background:rgba(122,34,51,.13); border:1px solid var(--border);
     animation:fadein .35s ease both;
   }
   #createBox p, #guestBox p{font-size:13.5px; color:var(--muted); line-height:1.55}
@@ -133,29 +121,28 @@
   #createEnterBtn{
     width:100%; margin-top:16px; padding:15px; font-size:16px; font-weight:700;
     border-radius:999px; color:#fff; letter-spacing:.2px;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
-    box-shadow:0 12px 26px rgba(166,61,87,.35), inset 0 1px 0 rgba(255,255,255,.20);
-    transition:transform .15s, filter .25s;
+    background:var(--accent);
+    transition:transform .15s, background .25s, filter .25s;
   }
-  #createEnterBtn:hover{filter:brightness(1.07)}
+  #createEnterBtn:hover{background:var(--accent-hi)}
   #createEnterBtn:active{transform:scale(.98)}
   #createEnterBtn:disabled{opacity:.55; cursor:wait}
 
   /* ---------- Your rooms (remembered on this device) ---------- */
   #myRooms{
     margin-top:18px; padding:16px; border-radius:16px;
-    background:rgba(58,39,54,.35); border:1px solid var(--border);
+    background:var(--bg2); border:1px solid var(--border);
     animation:fadein .35s ease both;
   }
   #myRooms h3{
-    font-family:var(--font-display); font-style:italic; font-weight:600;
+    font-family:var(--font-display); font-weight:700;
     font-size:17px; letter-spacing:.2px; margin-bottom:4px;
   }
   #myRooms .sub{font-size:12.5px; color:var(--muted); line-height:1.5}
   .roomrow{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
     padding:10px; margin-top:10px; border-radius:12px;
-    background:rgba(14,8,12,.45); border:1px solid var(--border-strong);
+    background:#1B1B1B; border:1px solid var(--border-strong);
   }
   .roomrow .rlink{
     flex:1 1 100%; font-size:12.5px; color:var(--accent-soft);
@@ -165,30 +152,29 @@
   .roomrow .rpass b{color:var(--text); letter-spacing:.06em}
   .rolebadge{
     font-size:10.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase;
-    padding:3px 9px; border-radius:999px; color:#fff;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
+    padding:3px 9px; border-radius:999px; color:#e3aeb9;
+    background:rgba(122,34,51,.25); border:1px solid rgba(165,48,71,.45);
   }
-  .rolebadge.guest{background:rgba(58,39,54,.9); color:var(--muted); border:1px solid var(--border)}
+  .rolebadge.guest{background:#2e2e2e; color:var(--muted); border:1px solid var(--border)}
   .roomrow button{
     padding:8px 13px; font-size:12.5px; font-weight:700; border-radius:999px;
-    background:rgba(58,39,54,.7); color:var(--text); border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); border:1px solid var(--border);
     transition:border-color .25s, background .25s, transform .15s;
   }
-  .roomrow button:hover{border-color:rgba(217,138,161,.45)}
+  .roomrow button:hover{border-color:var(--border-strong)}
   .roomrow button:active{transform:scale(.97)}
   .roomrow button.reenter{
     color:#fff; border-color:transparent;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
+    background:var(--accent);
   }
-  .roomrow button.rremove{padding:8px 11px; color:var(--danger); border-color:rgba(255,138,122,.35)}
+  .roomrow button.rremove{padding:8px 11px; color:var(--danger); border-color:rgba(229,142,126,.4)}
 
   /* ---------- Invite bar (inside the room) ---------- */
   .invitebar{
     display:flex; align-items:center; gap:8px; flex-wrap:wrap;
     margin-bottom:14px; padding:10px 12px; border-radius:14px;
-    background:linear-gradient(165deg, rgba(50,33,47,.78), rgba(28,17,26,.9));
+    background:var(--surface);
     border:1px solid var(--border);
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
     animation:fadein .45s ease both;
   }
   .invitebar .lbl{
@@ -197,22 +183,21 @@
   }
   #inviteLink{
     flex:1; min-width:180px; padding:10px 12px; font-size:13.5px; color:var(--text);
-    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:10px; outline:none;
+    background:#1B1B1B; border:1px solid var(--border-strong); border-radius:10px; outline:none;
   }
   #inviteLink:focus{border-color:var(--accent-soft)}
   #copyBtn, #copyPassBtn{
     padding:10px 18px; font-size:13.5px; font-weight:700; color:#fff; white-space:nowrap;
     border-radius:999px;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
-    box-shadow:0 8px 20px rgba(166,61,87,.3), inset 0 1px 0 rgba(255,255,255,.18);
-    transition:transform .15s, filter .25s;
+    background:var(--accent);
+    transition:transform .15s, background .25s, filter .25s;
   }
-  #copyBtn:hover, #copyPassBtn:hover{filter:brightness(1.07)}
+  #copyBtn:hover, #copyPassBtn:hover{background:var(--accent-hi)}
   #copyBtn:active, #copyPassBtn:active{transform:scale(.97)}
   #invitePass{
     flex:0 1 140px; min-width:100px; padding:10px 12px; font-size:13.5px; color:var(--text);
     letter-spacing:.08em;
-    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:10px; outline:none;
+    background:#1B1B1B; border:1px solid var(--border-strong); border-radius:10px; outline:none;
   }
   #invitePass:focus{border-color:var(--accent-soft)}
   .invitebar .note{width:100%; font-size:12.5px; color:var(--muted); line-height:1.5}
@@ -230,40 +215,41 @@
   header.bar{
     display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding:6px 2px 14px;
   }
-  .brand{font-family:var(--font-display); font-weight:700; font-size:23px; letter-spacing:.4px}
+  .brand{font-family:var(--font-display); font-weight:800; font-size:23px; letter-spacing:.3px}
   .brand span{color:var(--accent-soft)}
   .pill{
     display:inline-flex; align-items:center; gap:7px; font-size:13px; font-weight:600;
     padding:7px 13px; border-radius:999px; color:var(--muted);
-    background:rgba(43,29,40,.66); border:1px solid var(--border);
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+    background:var(--surface); border:1px solid var(--border);
     transition:border-color .4s, color .4s;
   }
   .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
-  .pill.ok{color:var(--text); border-color:rgba(47,232,155,.35)}
-  .pill.ok .dot{background:var(--ok); box-shadow:0 0 8px rgba(47,232,155,.8)}
+  .pill.ok{color:var(--text); border-color:rgba(165,48,71,.55)}
+  .pill.ok .dot{background:var(--ok)}
+  /* Warning state (e.g. the blocked-stranger notice): muted amber,
+     clearly distinct from the burgundy accent. */
+  .pill.warn{color:#e6c07a; border-color:rgba(223,166,63,.45)}
+  .pill.warn .dot{background:var(--warn)}
   /* Connecting-style waiting state: the dot and the pill border
      breathe softly while we wait / reclaim / reconnect — like a
      call app. (The global reduced-motion rule stills this.) */
   @keyframes dotpulse{0%,100%{transform:scale(1); opacity:1}50%{transform:scale(1.55); opacity:.5}}
-  @keyframes pillpulse{0%,100%{border-color:var(--border)}50%{border-color:rgba(217,138,161,.55)}}
+  @keyframes pillpulse{0%,100%{border-color:var(--border)}50%{border-color:rgba(165,48,71,.6)}}
   .pill.connecting .dot{animation:dotpulse 1.1s ease-in-out infinite}
   .pill.connecting{animation:pillpulse 2.2s ease-in-out infinite}
   .spacer{flex:1}
-  #partnerName{font-size:14px; color:var(--muted); font-style:italic}
+  #partnerName{font-size:14px; color:var(--muted)}
 
   .stage{
     position:relative; background:#000; border-radius:22px; overflow:hidden;
     aspect-ratio:16/9; width:100%;
     touch-action:pan-x;   /* vertical drags on the stage reach our volume-swipe handler instead of scrolling */
-    border:1px solid rgba(217,138,161,.25);
-    box-shadow:0 20px 50px rgba(0,0,0,.5), inset 0 0 0 1px rgba(0,0,0,.6);
-    transition:box-shadow .7s ease, border-color .7s ease;
+    border:1px solid var(--border);
+    transition:border-color .7s ease;
   }
-  /* soft rose ring around the stage once the two of you are connected */
+  /* flat burgundy ring around the stage once the two of you are connected */
   #room:has(#statusPill.ok) .stage{
-    border-color:rgba(217,138,161,.5);
-    box-shadow:0 0 0 1px rgba(217,138,161,.35), 0 0 48px rgba(166,61,87,.38), 0 20px 50px rgba(0,0,0,.5);
+    border-color:rgba(165,48,71,.65);
   }
   /* The brightness swipe writes --bright on the stage; the filter sits
      on the media surface itself, so it tints the rendered picture of
@@ -276,9 +262,9 @@
   .stage .empty{
     position:absolute; inset:0; display:flex; flex-direction:column; gap:10px;
     align-items:center; justify-content:center; color:var(--muted); text-align:center; padding:20px;
-    background:radial-gradient(600px 300px at 50% 40%, rgba(166,61,87,.14), rgba(0,0,0,0) 70%);
+    background:#141414;
   }
-  .stage .empty .big{font-size:42px; filter:drop-shadow(0 6px 16px rgba(166,61,87,.45))}
+  .stage .empty .big{font-size:42px}
   .stage .empty p{font-size:15px; line-height:1.55; max-width:420px}
 
   /* camera strip — lives BELOW the stage so the two faces
@@ -289,8 +275,7 @@
   #remoteWrap{
     position:relative; flex:1 1 0; min-width:0; height:100%;
     border-radius:14px; overflow:hidden; background:#000;
-    border:1.5px solid rgba(255,255,255,.28);
-    box-shadow:0 10px 26px rgba(0,0,0,.45);
+    border:1px solid var(--border-strong);
   }
   #remoteWrap video{width:100%; height:100%; object-fit:cover}
   #remoteWrap .waiting{
@@ -300,8 +285,7 @@
   #localWrap{
     position:relative; flex:0 0 30%; max-width:180px; height:100%;
     border-radius:14px; overflow:hidden; background:#000;
-    border:1.5px solid rgba(255,255,255,.18);
-    box-shadow:0 10px 26px rgba(0,0,0,.45);
+    border:1px solid var(--border);
   }
   #localWrap video{width:100%; height:100%; object-fit:cover; transform:scaleX(-1)}
 
@@ -311,11 +295,16 @@
      a row: movie on the left, a slim vertical rail of the two cameras
      on the right — beside the movie, never on top of it. */
   .stagewrap{display:flex; flex-direction:column; position:relative}
+  /* Name chips on the camera tiles — visible in the normal strip
+     AND in the fullscreen rail: partner's name on their tile,
+     "You" on yours, bottom-left, flat Astryx label. The chip sits
+     above the tile's waiting placeholder too (z-index), so it
+     stays readable before the camera starts. */
   .camlabel{
-    position:absolute; left:8px; bottom:8px; z-index:3; display:none;
+    position:absolute; left:8px; bottom:8px; z-index:3; display:inline-block;
     font-size:11px; font-weight:700; letter-spacing:.04em; pointer-events:none;
-    color:var(--text); background:rgba(18,11,16,.72);
-    border:1px solid var(--border); border-radius:999px; padding:3px 9px;
+    color:var(--text); background:rgba(38,38,38,.88);
+    border:1px solid var(--border-strong); border-radius:999px; padding:3px 9px;
     max-width:calc(100% - 16px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
   .stagewrap:fullscreen{
@@ -333,7 +322,6 @@
   .stagewrap:fullscreen #localWrap{
     flex:0 1 auto; width:100%; max-width:none; aspect-ratio:3/4; max-height:34%; min-height:0;
   }
-  .stagewrap:fullscreen .camlabel{display:inline-block}
   /* Safari's prefixed fullscreen */
   .stagewrap:-webkit-full-screen{
     background:var(--bg); width:100%; height:100%;
@@ -350,7 +338,6 @@
   .stagewrap:-webkit-full-screen #localWrap{
     flex:0 1 auto; width:100%; max-width:none; aspect-ratio:3/4; max-height:34%; min-height:0;
   }
-  .stagewrap:-webkit-full-screen .camlabel{display:inline-block}
 
   /* ---------- Fullscreen chrome: exit button, rail handle, control pill ----------
      Everything floating over the fullscreen view is "chrome": it
@@ -361,10 +348,8 @@
     display:none; position:absolute; top:12px; left:12px; z-index:16;
     width:42px; height:42px; border-radius:50%;
     align-items:center; justify-content:center; color:var(--text); cursor:pointer;
-    background:rgba(27,27,27,.55);
-    -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
-    border:1px solid rgba(255,255,255,.28);
-    box-shadow:0 8px 22px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.25);
+    background:rgba(27,27,27,.85);
+    border:1px solid var(--border-strong);
     transition:opacity .35s ease, transform .15s;
   }
   #fsExitBtn:active{transform:scale(.93)}
@@ -382,10 +367,8 @@
     right:calc(min(15%, 160px) + 4px);
     width:22px; height:58px; border-radius:999px;
     align-items:center; justify-content:center; color:var(--text); cursor:pointer;
-    background:rgba(27,27,27,.55);
-    -webkit-backdrop-filter:blur(10px) saturate(1.5); backdrop-filter:blur(10px) saturate(1.5);
-    border:1px solid rgba(255,255,255,.25);
-    box-shadow:0 8px 22px rgba(0,0,0,.4);
+    background:rgba(27,27,27,.85);
+    border:1px solid var(--border-strong);
     transition:right .35s ease, opacity .35s ease, background .25s;
   }
   #railToggle svg{width:13px; height:13px; transition:transform .35s ease}
@@ -403,25 +386,23 @@
   .stagewrap:-webkit-full-screen.railhidden #railToggle svg{transform:scaleX(-1)}
 
   /* In fullscreen the control bar moves inside the stage wrapper and
-     becomes a floating glass pill along the bottom. */
+     becomes a floating flat pill along the bottom (slight
+     translucency only, so it stays legible over the movie). */
   .stagewrap:fullscreen .controls,
   .stagewrap:-webkit-full-screen .controls{
     position:absolute; left:50%; bottom:16px; transform:translateX(-50%);
     z-index:15; margin:0; padding:7px 9px; border-radius:999px;
-    background:rgba(27,27,27,.72); border:1px solid rgba(255,255,255,.14);
-    -webkit-backdrop-filter:blur(14px) saturate(1.4); backdrop-filter:blur(14px) saturate(1.4);
-    box-shadow:0 16px 40px rgba(0,0,0,.5);
+    background:rgba(27,27,27,.88); border:1px solid var(--border-strong);
     transition:opacity .35s ease;
   }
   #room .stagewrap:fullscreen .cbtn,
   #room .stagewrap:-webkit-full-screen .cbtn{
     background:transparent; border-color:transparent; box-shadow:none;
-    -webkit-backdrop-filter:none; backdrop-filter:none;
     width:52px; height:50px;
   }
   #room .stagewrap:fullscreen .cbtn.off,
   #room .stagewrap:-webkit-full-screen .cbtn.off{
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
+    background:var(--accent);
   }
   #room .stagewrap:fullscreen .cbtn.leave,
   #room .stagewrap:-webkit-full-screen .cbtn.leave{border-color:transparent}
@@ -430,11 +411,9 @@
   .stagewrap:fullscreen.chrome-hidden,
   .stagewrap:-webkit-full-screen.chrome-hidden{cursor:none}
   .stagewrap:fullscreen.chrome-hidden .controls,
-  .stagewrap:fullscreen.chrome-hidden .glasschat,
   .stagewrap:fullscreen.chrome-hidden #fsExitBtn,
   .stagewrap:fullscreen.chrome-hidden #railToggle,
   .stagewrap:-webkit-full-screen.chrome-hidden .controls,
-  .stagewrap:-webkit-full-screen.chrome-hidden .glasschat,
   .stagewrap:-webkit-full-screen.chrome-hidden #fsExitBtn,
   .stagewrap:-webkit-full-screen.chrome-hidden #railToggle{opacity:0; pointer-events:none}
 
@@ -445,72 +424,123 @@
   .cbtn{
     position:relative;
     width:58px; height:54px; padding:7px 2px 5px; font-weight:600;
-    background:rgba(43,29,40,.66); color:var(--text);
+    background:var(--surface); color:var(--text);
     border:1px solid var(--border); border-radius:16px;
-    -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
     transition:border-color .25s, background .25s, transform .15s, opacity .3s;
   }
-  .cbtn:hover{border-color:rgba(217,138,161,.45)}
+  .cbtn:hover{border-color:var(--border-strong)}
   .cbtn:active{transform:scale(.95)}
   .cbtn svg{width:21px; height:21px; flex:0 0 auto}
   .cbtn .clabel{font-size:9.5px; font-weight:600; letter-spacing:.05em; color:var(--muted); line-height:1; white-space:nowrap}
   .cbtn .slash{display:none}
   .cbtn.off{
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
+    background:var(--accent);
     border-color:transparent; color:#fff;
-    box-shadow:0 8px 20px rgba(166,61,87,.32);
   }
   .cbtn.off .clabel{color:rgba(255,255,255,.88)}
   .cbtn.off .slash{display:block}
-  .cbtn.leave{background:transparent; border-color:rgba(255,138,122,.45); color:var(--danger)}
+  .cbtn.leave{background:transparent; border-color:rgba(229,142,126,.45); color:var(--danger)}
   .cbtn.leave .clabel{color:var(--danger)}
-  .cbtn.leave:hover{background:rgba(255,138,122,.08); border-color:var(--danger)}
+  .cbtn.leave:hover{background:rgba(229,142,126,.08); border-color:var(--danger)}
+  /* Six controls now — shrink the tiles a touch on narrow phones
+     so the one-line row never clips. (Fullscreen keeps its own
+     tile size via the higher-specificity fullscreen rules.) */
+  @media (max-width:430px){
+    .cbtn{width:50px; height:50px}
+    .cbtn svg{width:19px; height:19px}
+  }
+
+  /* ---------- Quick reactions (Rave-style) ----------
+     A strip that opens from the control row; a tapped emoji is
+     sent to the partner and floats up over BOTH stages once,
+     gone within ~2s. Transient and user-triggered only — nothing
+     is ever parked on the movie. */
+  .reactstrip{
+    display:flex; gap:6px; justify-content:center; margin-top:12px;
+    transition:opacity .35s ease;
+  }
+  .reactstrip button{
+    font-size:22px; line-height:1; width:46px; height:46px; border-radius:50%;
+    background:var(--surface); border:1px solid var(--border); cursor:pointer;
+    display:flex; align-items:center; justify-content:center;
+    transition:transform .12s, background .2s;
+  }
+  .reactstrip button:hover{background:var(--surface2)}
+  .reactstrip button:active{transform:scale(.88)}
+  .stagewrap:fullscreen .reactstrip,
+  .stagewrap:-webkit-full-screen .reactstrip{
+    position:absolute; left:50%; bottom:88px; transform:translateX(-50%);
+    z-index:15; margin:0; padding:6px 8px; border-radius:999px;
+    background:rgba(27,27,27,.88); border:1px solid var(--border-strong);
+  }
+  .stagewrap:fullscreen .reactstrip button,
+  .stagewrap:-webkit-full-screen .reactstrip button{background:transparent; border-color:transparent}
+  .stagewrap:fullscreen.chrome-hidden .reactstrip,
+  .stagewrap:-webkit-full-screen.chrome-hidden .reactstrip{opacity:0; pointer-events:none}
+  .reactfloat{
+    position:absolute; left:50%; bottom:10%; z-index:9; pointer-events:none;
+    font-size:64px; transform:translateX(-50%);
+  }
+  .reactfloat.go{animation:reactfloat 2s ease-out forwards}
+  @keyframes reactfloat{
+    0%{opacity:0; transform:translateX(-50%) translateY(26px) scale(.6)}
+    15%{opacity:1; transform:translateX(-50%) translateY(0) scale(1.08)}
+    30%{transform:translateX(-50%) translateY(-6px) scale(1)}
+    75%{opacity:1}
+    100%{opacity:0; transform:translateX(-50%) translateY(-76px) scale(1)}
+  }
+
+  /* ---------- Now-playing line (in the source area) ---------- */
+  .nowplaying{
+    font-size:13.5px; color:var(--text); margin-bottom:12px;
+    padding:9px 12px; border-radius:10px;
+    background:#1B1B1B; border:1px solid var(--border);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .nowplaying b{color:var(--accent-soft); font-weight:700}
 
   .srcbar, .chatbar{
     margin-top:18px;
-    background:linear-gradient(165deg, rgba(50,33,47,.78), rgba(28,17,26,.9));
-    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px);
+    background:var(--surface);
     border:1px solid var(--border); border-radius:var(--radius);
-    padding:16px; box-shadow:0 14px 34px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.05);
+    padding:16px;
     animation:fadein .45s ease both;
   }
   .srcbar h3, .chatbar h3{
-    font-family:var(--font-display); font-style:italic; font-weight:600;
+    font-family:var(--font-display); font-weight:700;
     font-size:18px; letter-spacing:.2px; margin-bottom:6px;
   }
   .srcbar p{font-size:12.5px; color:var(--muted); line-height:1.55; margin-bottom:12px}
   .srcrow{display:flex; gap:8px}
   .srcrow input{
     flex:1; min-width:0; padding:14px; font-size:15px; color:var(--text);
-    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:14px; outline:none;
+    background:#1B1B1B; border:1px solid var(--border-strong); border-radius:14px; outline:none;
     transition:border-color .25s, box-shadow .25s;
   }
-  .srcrow input::placeholder{color:rgba(196,169,180,.5)}
-  .srcrow input:focus{border-color:var(--accent-soft); box-shadow:0 0 0 4px rgba(166,61,87,.18)}
+  .srcrow input::placeholder{color:rgba(168,168,168,.55)}
+  .srcrow input:focus{border-color:var(--accent-soft); box-shadow:0 0 0 3px rgba(122,34,51,.35)}
   #loadBtn, #chatSendBtn{
     padding:14px 22px; font-size:15px; font-weight:700; color:#fff; white-space:nowrap;
     border-radius:999px;
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent) 48%, var(--accent-deep));
-    box-shadow:0 8px 20px rgba(166,61,87,.3), inset 0 1px 0 rgba(255,255,255,.18);
-    transition:transform .15s, filter .25s;
+    background:var(--accent);
+    transition:transform .15s, background .25s, filter .25s;
   }
-  #loadBtn:hover, #chatSendBtn:hover{filter:brightness(1.07)}
+  #loadBtn:hover, #chatSendBtn:hover{background:var(--accent-hi)}
   #loadBtn:active, #chatSendBtn:active{transform:scale(.97)}
   #srcMsg{font-size:13px; margin-top:10px; min-height:16px; color:var(--muted)}
   #srcMsg.err{color:var(--danger)}
   #deviceBtn{
     width:100%; padding:14px; font-size:15px; font-weight:700; border-radius:14px;
-    background:rgba(58,39,54,.6); color:var(--text); border:1px solid var(--border);
+    background:var(--surface2); color:var(--text); border:1px solid var(--border);
     transition:border-color .25s, background .25s;
   }
-  #deviceBtn:hover{border-color:rgba(217,138,161,.45); background:rgba(58,39,54,.85)}
+  #deviceBtn:hover{border-color:var(--border-strong); background:#333333}
   .devhint{font-size:12.5px; color:var(--muted); line-height:1.55; margin-top:10px}
   /* transient volume / brightness indicator, centred on the stage (swipe control) */
   .volind{
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:7;
-    background:rgba(18,11,16,.85); color:var(--text); border:1px solid var(--border);
-    -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px);
+    background:rgba(27,27,27,.88); color:var(--text); border:1px solid var(--border-strong);
     font-size:20px; font-weight:700; padding:12px 22px; border-radius:999px;
     pointer-events:none; opacity:1; transition:opacity .35s ease; white-space:nowrap;
   }
@@ -529,31 +559,95 @@
   #chatList .emptychat{color:var(--muted); font-size:13.5px; text-align:center; padding:10px 0}
   .msg{
     max-width:82%; padding:10px 13px; border-radius:18px; font-size:15px; line-height:1.45;
-    overflow-wrap:anywhere; box-shadow:0 4px 14px rgba(0,0,0,.25);
+    overflow-wrap:anywhere;
     animation:rise .3s ease both;
   }
   .msg .who{display:block; font-size:11.5px; font-weight:700; margin-bottom:3px; letter-spacing:.02em}
-  /* Who-spoke clarity: partner = muted burgundy/rose tint, own =
-     muted blue tint, sender name on every bubble. Flat Astryx-style
-     surfaces with 1px borders — no gradients, no ambiguity. */
+  .msg .mtime{display:block; font-size:10.5px; color:var(--muted); margin-top:3px; text-align:right}
+  /* Who-spoke clarity in the Astryx palette: partner = muted
+     burgundy tint, own = flat neutral grey tint, sender name on
+     every bubble. 1px borders, no gradients. */
   .msg.partner{
     align-self:flex-start; border-bottom-left-radius:5px;
-    background:rgba(166,61,87,.16); border:1px solid rgba(217,138,161,.30);
+    background:rgba(122,34,51,.22); border:1px solid rgba(165,48,71,.45);
   }
   .msg.partner .who{color:var(--accent-soft)}
   .msg.own{
     align-self:flex-end; border-bottom-right-radius:5px; color:var(--text);
-    background:rgba(84,118,186,.20); border:1px solid rgba(130,165,225,.32);
+    background:#2e2e2e; border:1px solid var(--border-strong);
   }
-  .msg.own .who{color:#a9c3ee}
+  .msg.own .who{color:#c9c9c9}
   .chatrow{display:flex; gap:8px}
   .chatrow input{
     flex:1; min-width:0; padding:14px; font-size:15px; color:var(--text);
-    background:rgba(14,8,12,.6); border:1px solid var(--border-strong); border-radius:14px; outline:none;
+    background:#1B1B1B; border:1px solid var(--border-strong); border-radius:14px; outline:none;
     transition:border-color .25s, box-shadow .25s;
   }
-  .chatrow input::placeholder{color:rgba(196,169,180,.5)}
-  .chatrow input:focus{border-color:var(--accent-soft); box-shadow:0 0 0 4px rgba(166,61,87,.18)}
+  .chatrow input::placeholder{color:rgba(168,168,168,.55)}
+  .chatrow input:focus{border-color:var(--accent-soft); box-shadow:0 0 0 3px rgba(122,34,51,.35)}
+
+  /* ---------- Emoji panel (chat section only — never on the stage) ----------
+     A hand-built grid of plain buttons, no library. Astryx flat:
+     #262626 surface, 1px bezel. Sits above the input row, inside
+     the chat section; toggled by the emoji button beside the input. */
+  .emojibtn{
+    flex:0 0 auto; width:50px; font-size:21px; border-radius:14px;
+    background:#1B1B1B; border:1px solid #3d3d3d; color:var(--text);
+    display:flex; align-items:center; justify-content:center;
+    transition:border-color .25s, transform .15s;
+  }
+  .emojibtn:hover{border-color:var(--border-strong)}
+  .emojibtn:active{transform:scale(.95)}
+  .emojipanel{
+    display:grid; grid-template-columns:repeat(8, 1fr); gap:4px;
+    margin-bottom:10px; padding:10px;
+    background:#262626; border:1px solid #3d3d3d; border-radius:14px;
+    animation:fadein .25s ease both;
+  }
+  .emojipanel button{
+    font-size:21px; line-height:1; padding:7px 0; border-radius:10px;
+    background:transparent; border:1px solid transparent; cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .emojipanel button:hover{background:#1B1B1B; border-color:#3d3d3d}
+  .emojipanel button:active{transform:scale(.9)}
+
+  /* ---------- Reply quote bar + quoted blocks (WhatsApp-style) ----------
+     The bar sits above the input while a reply target is set.
+     Inside a bubble, the quoted block is muted with a burgundy
+     left edge (partner) / neutral edge (own). */
+  .replybar{
+    display:flex; align-items:center; gap:10px;
+    margin-bottom:10px; padding:9px 12px;
+    background:#1B1B1B; border:1px solid #3d3d3d; border-left:3px solid var(--accent);
+    border-radius:12px;
+    animation:fadein .25s ease both;
+  }
+  .replybar .rbody{flex:1; min-width:0; display:flex; flex-direction:column}
+  .replybar .rwho{font-size:11.5px; font-weight:700; color:var(--accent-soft)}
+  .replybar .rtext{
+    font-size:13px; color:var(--muted);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .replycancel{
+    flex:0 0 auto; width:30px; height:30px; border-radius:50%;
+    background:#2e2e2e; color:var(--text); border:1px solid #3d3d3d; font-size:13px; cursor:pointer;
+  }
+  .msg{touch-action:pan-y}   /* vertical list scrolling stays native; horizontal drags reach the reply swipe */
+  .msg .quote{
+    display:block; margin-bottom:6px; padding:6px 9px; border-radius:8px;
+    background:rgba(0,0,0,.28); border-left:3px solid var(--accent-hi);
+    font-size:12.5px; line-height:1.35; cursor:pointer;
+  }
+  .msg.own .quote{border-left-color:#8a8a8a}
+  .msg .quote .qwho{display:block; font-weight:700; font-size:11.5px; color:var(--accent-soft)}
+  .msg.own .quote .qwho{color:#c9c9c9}
+  .msg .quote .qtext{
+    display:block; color:var(--muted);
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .msg.flash{animation:msgflash 1.2s ease}
+  @keyframes msgflash{0%,55%{box-shadow:0 0 0 2px var(--accent-hi)}100%{box-shadow:0 0 0 0 rgba(165,48,71,0)}}
 
   /* ---------- Boot loader (rejoin / guest-link entry) ----------
      Shown first when a saved session or an invite link says a
@@ -563,120 +657,55 @@
   #bootLoader{
     position:fixed; inset:0; z-index:60;
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px;
-    background:
-      radial-gradient(900px 520px at 50% -8%, rgba(166,61,87,.30), rgba(166,61,87,0) 60%),
-      radial-gradient(1100px 800px at 50% 118%, rgba(74,40,66,.45), rgba(74,40,66,0) 62%),
-      var(--bg);
+    background:var(--bg);
     animation:fadein .3s ease both;
   }
   .bootring{
     width:76px; height:76px; border-radius:50%;
-    border:2px solid rgba(217,138,161,.55);
+    border:2px solid rgba(165,48,71,.55);
     display:flex; align-items:center; justify-content:center;
     animation:ringpulse 1.8s ease-in-out infinite;
   }
   .bootring span{
-    width:14px; height:14px; border-radius:50%; background:var(--accent-soft);
-    box-shadow:0 0 18px rgba(217,138,161,.8);
+    width:14px; height:14px; border-radius:50%; background:var(--accent);
   }
   @keyframes ringpulse{0%,100%{transform:scale(1); opacity:.7}50%{transform:scale(1.1); opacity:1}}
-  .bootlogo{font-family:var(--font-display); font-size:42px; font-weight:700; letter-spacing:.5px; color:var(--text)}
+  .bootlogo{font-family:var(--font-display); font-size:42px; font-weight:800; letter-spacing:.3px; color:var(--text)}
   .boottext{color:var(--muted); font-size:15.5px; font-weight:600; letter-spacing:.05em}
   .bdots i{font-style:normal; animation:dotblink 1.4s ease-in-out infinite}
   .bdots i:nth-child(2){animation-delay:.2s}
   .bdots i:nth-child(3){animation-delay:.4s}
   @keyframes dotblink{0%,60%,100%{opacity:.15}30%{opacity:1}}
 
-  /* ---------- Room UI: META ASTRYX tokens ----------
-     Flat neutrals (#1B1B1B / #262626), 1px bezel borders, Figtree.
-     Scoped to the room screen — the join screen keeps its cinema
-     look. Vivid green stays reserved for connected/primary. */
-  #room{font-family:"Figtree","Inter",system-ui,-apple-system,sans-serif}
-  #room .srcbar, #room .chatbar, #room .invitebar{
-    background:#262626; border:1px solid #3d3d3d;
-    -webkit-backdrop-filter:none; backdrop-filter:none;
-    box-shadow:none;
-  }
-  #room .cbtn{
-    background:#262626; border:1px solid #3d3d3d;
-    -webkit-backdrop-filter:none; backdrop-filter:none;
-    transition:border-color .25s, background .25s, transform .15s, opacity .25s;
-  }
-  #room .cbtn.off{
-    background:linear-gradient(135deg, var(--accent-hi), var(--accent-deep));
-    border-color:transparent;
-  }
-  #room .pill{background:#262626; border:1px solid #3d3d3d; -webkit-backdrop-filter:none; backdrop-filter:none}
-  #room .srcbar h3, #room .chatbar h3{font-family:"Figtree","Inter",sans-serif; font-style:normal; font-weight:700}
-  #room input{background:#1B1B1B; border-color:#3d3d3d}
+  /* ---------- Chat section heading row ---------- */
   .chathead{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:12px}
   .chathead h3{margin-bottom:0}
-  .chatclose{
-    display:none; width:34px; height:34px; border-radius:50%; flex:0 0 auto;
-    background:rgba(255,255,255,.08); color:var(--text); font-size:15px; line-height:1;
-    border:1px solid rgba(255,255,255,.16);
-  }
-
-  /* ---------- Liquid-glass chat button + last-message preview ----------
-     Lives inside the stage, so it is present in normal view and in
-     fullscreen (landscape and portrait) alike. */
-  .glasschat{
-    position:absolute; right:12px; bottom:12px; z-index:8;
-    width:54px; height:54px; border-radius:50%;
-    display:flex; align-items:center; justify-content:center;
-    font-size:23px; color:var(--text); cursor:pointer;
-    background:linear-gradient(145deg, rgba(255,255,255,.16), rgba(255,255,255,.05));
-    -webkit-backdrop-filter:blur(10px) saturate(1.6); backdrop-filter:blur(10px) saturate(1.6);
-    border:1px solid rgba(255,255,255,.35);
-    box-shadow:0 8px 24px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -8px 16px rgba(255,255,255,.06);
-    transition:transform .15s, opacity .25s;
-  }
-  .glasschat:active{transform:scale(.94)}
-  .glasschat .gbadge{
-    position:absolute; top:-3px; right:-3px; min-width:21px; height:21px;
-    padding:0 6px; border-radius:999px; background:var(--accent-hi); color:#fff;
-    font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center;
-    border:2px solid rgba(18,11,16,.9);
-  }
-  .chatprev{
-    position:absolute; right:12px; bottom:78px; z-index:8; max-width:min(280px, 78%);
-    background:rgba(27,27,27,.78); color:var(--text);
-    -webkit-backdrop-filter:blur(12px) saturate(1.4); backdrop-filter:blur(12px) saturate(1.4);
-    border:1px solid rgba(255,255,255,.16); border-radius:14px;
-    padding:9px 12px; font-size:13.5px; line-height:1.4; cursor:pointer;
-    box-shadow:0 10px 26px rgba(0,0,0,.45);
-    opacity:1; transition:opacity .4s ease;
-  }
-  .chatprev.fade{opacity:0}
-  .chatprev .pwho{display:block; font-size:11.5px; font-weight:700; color:var(--accent-soft); margin-bottom:2px}
-  .chatprev .ptext{display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-
-  /* ---------- Chat as a fullscreen glass overlay ----------
-     The SAME #chatPanel node is moved inside #stageWrap while
-     fullscreen is active and presented as a floating glass panel;
-     in the normal room layout it is the dedicated chat section.
-     One list, one input, one send path — two presentations. */
-  @keyframes slidein-right{from{transform:translateX(26px); opacity:0} to{transform:translateX(0); opacity:1}}
-  #chatPanel.fsoverlay{
-    position:absolute; z-index:20; right:10px; bottom:10px;
-    width:min(320px, 78%);
-    height:auto;
-    max-height:min(72%, 540px);
-    display:flex; flex-direction:column;
-    margin-top:0; padding:14px;
-    background:rgba(27,27,27,.84);
-    -webkit-backdrop-filter:blur(16px) saturate(1.4); backdrop-filter:blur(16px) saturate(1.4);
-    border:1px solid rgba(255,255,255,.14); border-radius:18px;
-    box-shadow:0 18px 44px rgba(0,0,0,.5);
-    animation:slidein-right .28s cubic-bezier(.22,.8,.3,1) both;
-  }
-  @media (orientation:portrait){
-    #chatPanel.fsoverlay{width:min(340px, 85%)}
-  }
-  #chatPanel.fsoverlay #chatList{max-height:none; flex:1 1 auto; min-height:70px}
-  #chatPanel.fsoverlay .chatclose{display:block}
 
   footer.note{margin-top:18px; text-align:center; color:var(--muted); font-size:12.5px; line-height:1.6; padding:0 8px}
+
+  /* ---------- Incoming-message banner (transient, owner-requested) ----------
+     Appears only while the chat section is NOT on screen: top of
+     the page in normal view, top of the stage wrapper in
+     fullscreen. Slides down, lives ~4s, slides away — it never
+     stays. Flat Astryx with a burgundy accent edge. */
+  .msgbanner{
+    position:fixed; top:10px; left:50%; z-index:50;
+    width:min(480px, calc(100% - 24px));
+    transform:translateX(-50%) translateY(-10px);
+    background:#262626; border:1px solid #3d3d3d; border-left:3px solid var(--accent);
+    border-radius:12px; padding:10px 14px; cursor:pointer;
+    box-shadow:0 10px 28px rgba(0,0,0,.45);
+    opacity:0; pointer-events:none;
+    transition:opacity .3s ease, transform .3s ease;
+  }
+  .msgbanner.show{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)}
+  .msgbanner .bwho{display:block; font-size:11.5px; font-weight:700; color:var(--accent-soft); margin-bottom:2px}
+  .msgbanner .btext{
+    display:block; font-size:14px; color:var(--text); line-height:1.4;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+  }
+  .stagewrap:fullscreen .msgbanner,
+  .stagewrap:-webkit-full-screen .msgbanner{position:absolute; top:10px}
 
   /* ---------- Desktop (≥1024px) ----------
      The room stops being a stretched phone page: two columns —
@@ -697,6 +726,7 @@
         "bar bar"
         "invite invite"
         "stage chat"
+        "strip chat"
         "controls chat"
         "src chat"
         "foot foot";
@@ -704,16 +734,17 @@
     #room header.bar{grid-area:bar}
     #room #inviteBar{grid-area:invite}
     #room #stageWrap{grid-area:stage}
+    #room #reactStrip{grid-area:strip}
     #room .controls{grid-area:controls}
     #room .srcbar{grid-area:src}
     #room footer.note{grid-area:foot}
-    #room #chatPanel:not(.fsoverlay){
+    #room #chatPanel{
       grid-area:chat; align-self:start;
       position:sticky; top:18px; margin-top:0;
       height:calc(100dvh - 36px);
       display:flex; flex-direction:column;
     }
-    #room #chatPanel:not(.fsoverlay) #chatList{flex:1 1 auto; max-height:none; min-height:0}
+    #room #chatPanel #chatList{flex:1 1 auto; max-height:none; min-height:0}
   }
 </style>
 </head>
@@ -768,7 +799,7 @@
         <li>Both of you open this page, type the <b>same room code</b>, and the call connects by itself.</li>
         <li>Or tap <b>“Create a room”</b>: you get a Meet-style <b>invite link</b> plus a <b>passkey</b>. Send the link to your friend and share the passkey separately — the link alone can't connect anyone.</li>
         <li>If the page reloads, you rejoin your room automatically — and you keep your own seat (host stays host). Rooms you create or join are also remembered under <b>“Your rooms on this device”</b>, passkey included, so you can re-enter even after closing the tab. Clearing browser data forgets them.</li>
-        <li>Paste a <b>YouTube</b> or <b>Vimeo</b> link, or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides. <b>TikTok</b> and <b>public Facebook videos</b> also load on both screens, but each of you presses play — those players don't allow sync controls, and private Facebook videos/reels may not play here at all.</li>
+        <li>Paste a <b>YouTube</b> or <b>Vimeo</b> link, or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) also load on both screens, but each of you presses play — those players don't allow sync controls, and private Facebook videos/reels may not play here at all.</li>
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
         <li>Netflix / other apps can't be embedded — that's a browser rule, not a choice.</li>
@@ -798,11 +829,16 @@
     <span class="note">Send this link to your friend — and share the passkey separately. The link alone can't connect anyone. This room and its passkey are remembered under “Your rooms” on this device, so you can always get back in.</span>
   </div>
 
+  <div id="msgBanner" class="msgbanner" role="status">
+    <span class="bwho" id="bannerWho"></span>
+    <span class="btext" id="bannerText"></span>
+  </div>
+
   <div class="stagewrap" id="stageWrap">
   <div class="stage" id="stage">
     <div class="empty" id="stageEmpty">
       <div class="big">🍿</div>
-      <p>Paste a link below — YouTube, Vimeo, TikTok, Facebook or a direct video file — or play a movie from your device.<br>Whatever either of you plays, both screens follow.</p>
+      <p>Paste a link below — YouTube, Vimeo, TikTok, Facebook, Google Drive or a direct video file — or play a movie from your device.<br>Whatever either of you plays, both screens follow.</p>
     </div>
     <div id="ytHolder" class="hidden" style="position:absolute;inset:0"></div>
     <div id="vmHolder" class="hidden" style="position:absolute;inset:0"></div>
@@ -810,8 +846,7 @@
     <video id="fileVideo" class="filevid hidden" controls playsinline></video>
     <video id="deviceVideo" class="filevid hidden" autoplay playsinline></video>
     <div id="volIndicator" class="volind hidden">🔊 70%</div>
-    <button id="glassChatBtn" class="glasschat" aria-label="Open chat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="glassChatBadge" class="gbadge hidden"></span></button>
-    <div id="chatPreview" class="chatprev hidden"><span class="pwho" id="chatPreviewWho"></span><span class="ptext" id="chatPreviewText"></span></div>
+    <div id="reactFloat" class="reactfloat hidden"></div>
   </div>
 
   <div class="camstrip" id="camStrip">
@@ -830,31 +865,43 @@
   <button id="railToggle" aria-label="Hide or show the cameras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
   </div>
 
+  <div id="reactStrip" class="reactstrip hidden"></div>
+
   <div class="controls" id="controlsBar">
     <button class="cbtn" id="micBtn" aria-label="Toggle microphone"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0v-5a3 3 0 0 1 3-3z"/><path d="M19 10.5a7 7 0 0 1-14 0"/><path d="M12 17.5V21"/><line class="slash" x1="4" y1="4" x2="20" y2="20"/></svg><span class="clabel">Mic</span></button>
     <button class="cbtn" id="camBtn" aria-label="Toggle camera"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="6" width="12.5" height="12" rx="2.5"/><path d="M15 10.8 21.5 7v10L15 13.2"/><line class="slash" x1="4" y1="4" x2="20" y2="20"/></svg><span class="clabel">Camera</span></button>
     <button class="cbtn" id="syncBtn" aria-label="Sync now"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10"/><path d="M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg><span class="clabel">Sync</span></button>
+    <button class="cbtn" id="reactBtn" aria-label="Send a reaction"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg><span class="clabel">React</span></button>
     <button class="cbtn" id="fsBtn" aria-label="Toggle fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3.5H5.5a2 2 0 0 0-2 2V8"/><path d="M16 3.5h2.5a2 2 0 0 1 2 2V8"/><path d="M8 20.5H5.5a2 2 0 0 1-2-2V16"/><path d="M16 20.5h2.5a2 2 0 0 0 2-2V16"/></svg><span class="clabel">Fullscreen</span></button>
     <button class="cbtn leave" id="leaveBtn" aria-label="Leave the room"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5.5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2H9"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg><span class="clabel">Leave</span></button>
   </div>
 
   <div class="chatbar" id="chatPanel">
     <div class="chathead">
-      <h3>Chat</h3>
-      <button id="chatCloseBtn" class="chatclose" aria-label="Close chat">✕</button>
+      <h3 id="chatHeading">Chat</h3>
     </div>
     <div id="chatList"><div class="emptychat">No messages yet — say hello 👋</div></div>
+    <div id="emojiPanel" class="emojipanel hidden"></div>
+    <div id="replyBar" class="replybar hidden">
+      <div class="rbody">
+        <span class="rwho" id="replyWho"></span>
+        <span class="rtext" id="replyText"></span>
+      </div>
+      <button id="replyCancelBtn" class="replycancel" aria-label="Cancel reply">✕</button>
+    </div>
     <div class="chatrow">
-      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off">
+      <button id="emojiBtn" class="emojibtn" aria-label="Insert emoji">😊</button>
+      <input id="chatInput" type="text" maxlength="500" placeholder="Type a message…" autocomplete="off" enterkeyhint="send">
       <button id="chatSendBtn">Send</button>
     </div>
   </div>
 
   <div class="srcbar">
     <h3>Watch something</h3>
-    <p>Paste a link — what works: <b>YouTube</b> and <b>Vimeo</b> stay in perfect sync (play, pause, seek on both screens); a <b>direct video file</b> (.mp4, .webm, .mov…) syncs too. <b>TikTok</b> and <b>public Facebook videos</b> load on both screens, but each of you presses play — their players don't allow sync controls, and private Facebook videos or profile reels may refuse to play here at all. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
+    <p>Paste a link — what works: <b>YouTube</b> and <b>Vimeo</b> stay in perfect sync (play, pause, seek on both screens); a <b>direct video file</b> (.mp4, .webm, .mov…) syncs too. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) load on both screens, but each of you presses play — their players don't allow sync controls, and private Facebook videos or profile reels may refuse to play here at all. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
+    <div id="nowPlaying" class="nowplaying hidden"></div>
     <div class="srcrow">
-      <input id="srcInput" type="url" inputmode="url" placeholder="Paste a YouTube, Vimeo, TikTok, Facebook or video link…">
+      <input id="srcInput" type="url" inputmode="url" placeholder="Paste a YouTube, Vimeo, TikTok, Facebook, Drive or video link…">
       <button id="loadBtn">Load</button>
     </div>
     <div class="srcrow" style="margin-top:10px">
@@ -894,6 +941,8 @@ const els = {
   stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
   controlsBar: $("controlsBar"), fsExitBtn: $("fsExitBtn"), railToggle: $("railToggle"),
   stage: $("stage"), volInd: $("volIndicator"),
+  reactBtn: $("reactBtn"), reactStrip: $("reactStrip"), reactFloat: $("reactFloat"),
+  nowPlaying: $("nowPlaying"),
   stageEmpty: $("stageEmpty"), ytHolder: $("ytHolder"), vmHolder: $("vmHolder"), embedHolder: $("embedHolder"), fileVideo: $("fileVideo"),
   remoteVideo: $("remoteVideo"), remoteWaiting: $("remoteWaiting"), localVideo: $("localVideo"),
   micBtn: $("micBtn"), camBtn: $("camBtn"), syncBtn: $("syncBtn"), leaveBtn: $("leaveBtn"),
@@ -901,9 +950,10 @@ const els = {
   deviceBtn: $("deviceBtn"), fileInput: $("fileInput"),
   deviceVideo: $("deviceVideo"),
   boot: $("bootLoader"),
-  glassChatBtn: $("glassChatBtn"), glassChatBadge: $("glassChatBadge"),
-  chatPreview: $("chatPreview"), chatPreviewWho: $("chatPreviewWho"), chatPreviewText: $("chatPreviewText"),
-  chatCloseBtn: $("chatCloseBtn"), chatPanel: $("chatPanel"),
+  chatHeading: $("chatHeading"), chatPanel: $("chatPanel"),
+  msgBanner: $("msgBanner"), bannerWho: $("bannerWho"), bannerText: $("bannerText"),
+  emojiBtn: $("emojiBtn"), emojiPanel: $("emojiPanel"),
+  replyBar: $("replyBar"), replyWho: $("replyWho"), replyText: $("replyText"), replyCancelBtn: $("replyCancelBtn"),
   chatList: $("chatList"), chatInput: $("chatInput"), chatSendBtn: $("chatSendBtn"),
 };
 
@@ -918,20 +968,44 @@ let roomId = "", roomPasskey = "", linkMode = false, pendingRoomId = null;
 const SESSION_KEY = "movidekho-session";
 
 /* ---------- current source state ---------- */
-let source = { kind: null, ytId: null, vimeoId: null, ttId: null, url: null, host: false };   // kind: 'yt' | 'file' | 'device' | 'vimeo' (synced) | 'tiktok' | 'fb' (embed, no sync)
+let source = { kind: null, ytId: null, vimeoId: null, ttId: null, driveId: null, url: null, host: false };   // kind: 'yt' | 'file' | 'device' | 'vimeo' (synced) | 'tiktok' | 'fb' | 'gdrive' (embed, no sync)
+let nowPlayingLabel = "";   // for the Now-playing line: a title when a player API provides one, else a plain source label
+let sourceLoadedBy = "";    // display name of whoever loaded the current source
 let ytPlayer = null, ytReady = false, ytApiReady = false;
+let ytMutedFallback = false, ytPreMuteVol = 100;   // autoplay-block rescue state (see ytEnsurePlaying)
 let suppressUntil = 0;          // ignore local events briefly after applying a remote one
 const now = () => Date.now();
 const suppressing = () => now() < suppressUntil;
 function suppress(ms){ suppressUntil = now() + (ms || 900); }
 
 /* ---------- status UI ---------- */
-function setStatus(text, ok){
+let pillNoteTimer = null;
+function setStatus(text, ok, warn){
+  if (pillNoteTimer) { clearTimeout(pillNoteTimer); pillNoteTimer = null; }
   els.statusText.textContent = text;
   els.statusPill.classList.toggle("ok", !!ok);
+  els.statusPill.classList.toggle("warn", !!warn);
   /* Any non-connected state in the room is a waiting/connecting
      state — show the call-app style pulse, not static text. */
-  els.statusPill.classList.toggle("connecting", !ok);
+  els.statusPill.classList.toggle("connecting", !ok && !warn);
+}
+/* Partner action notes (Teleparty-style): the pill briefly narrates
+   what the partner just did — "Nusrat paused", "Nusrat loaded a
+   video" — then returns to the connection state. The note lives in
+   the pill above the stage, never on the stage itself. */
+function pillNote(text){
+  if (!connected) return;
+  els.statusText.textContent = text;
+  els.statusPill.classList.add("ok");
+  els.statusPill.classList.remove("warn");
+  els.statusPill.classList.remove("connecting");
+  if (pillNoteTimer) clearTimeout(pillNoteTimer);
+  pillNoteTimer = setTimeout(() => {
+    pillNoteTimer = null;
+    if (ytMutedFallback || vmMutedFallback) updateMutedNotice();
+    else if (connected) setStatus("Connected · in sync", true);
+    else setStatus("Waiting for your partner…", false);
+  }, 2600);
 }
 function showPartner(){
   els.partnerName.textContent = partnerName ? ("With " + partnerName) : "";
@@ -1290,6 +1364,7 @@ function tryClaimSlot(slot){
       els.inviteBar.classList.remove("hidden");
     }
     wirePeer();
+    ensureYtPlayer();   // warm the YouTube player up front, before any load can arrive
     if (slot === "b") connectToPartner();   // second joiner initiates
     else setStatus("Waiting for your partner…", false);
   });
@@ -1333,6 +1408,16 @@ function tryClaimSlot(slot){
       if (mySlot === "b" && !connected) scheduleReconnect();
     } else {
       console.warn("Peer error:", err.type);
+      // Broker/socket failure BEFORE the room ever opened must not
+      // leave the user staring at "Joining…" forever — say so
+      // plainly and hand the form back.
+      if (!p.open && els.room.classList.contains("hidden")) {
+        try { p.destroy(); } catch(e){}
+        els.joinBtn.disabled = false; els.joinBtn.textContent = "Join room";
+        els.createEnterBtn.disabled = false;
+        els.joinError.textContent = "Couldn't reach the connection service — check your internet and try again.";
+        revealLanding();
+      }
     }
   });
 }
@@ -1376,7 +1461,7 @@ function connectToPartner(){
 
 /* If the data connection hasn't opened in ~12s (strict NAT, sleepy network),
    retry the connection once and say plainly what to check. The pill still
-   only turns green on a real open — nothing here fakes "Connected". */
+   only turns burgundy on a real open — nothing here fakes "Connected". */
 function armConnectWatchdog(){
   if (connectWatchdog) clearTimeout(connectWatchdog);
   connectWatchdog = setTimeout(() => {
@@ -1397,9 +1482,15 @@ function scheduleReconnect(){
 }
 
 function setupConn(c){
-  if (conn && conn.open) { /* keep the first open connection */ }
-  conn = c;
   c.on("open", () => {
+    if (conn && conn !== c && conn.open) {
+      // A live connection already exists — this duplicate (a retry
+      // that raced the original) loses, so hellos, loads and chat
+      // are never delivered twice.
+      try { c.close(); } catch(e){}
+      return;
+    }
+    conn = c;
     connected = true;
     /* Device memory: a guest who actually got in via a link is now
        saved as "guest" (the host's record stays "host"), so a later
@@ -1413,7 +1504,7 @@ function setupConn(c){
     if (source.kind) sendLoad(source, true);
   });
   c.on("data", onMessage);
-  c.on("close", onPartnerGone);
+  c.on("close", () => { if (conn === c) onPartnerGone(); });   // a stale connection closing must not mark the live one gone
   c.on("error", () => {});
 }
 
@@ -1429,12 +1520,18 @@ function wireCall(mc){
 function onPartnerGone(){
   if (!connected) return;
   connected = false;
+  const goneName = partnerName;
   deviceAwaitingFrame = false;
+  ytMutedFallback = false; vmMutedFallback = false; ytCancelEnsure(); vmCancelEnsure();
+  clearPartnerTyping();
   partnerName = ""; showPartner();
   els.remoteVideo.srcObject = null;
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner left. Waiting…";
-  setStatus("Partner left — waiting for them to rejoin…", false);
+  setStatus((goneName ? goneName + " left" : "Partner left") + " — waiting for them to rejoin…", false);
+  // Slot b is the dialler: if the partner comes back (e.g. the host
+  // reloaded — a waiting host never dials), our retry finds them.
+  if (mySlot === "b") scheduleReconnect();
 }
 
 /* ---------- Room lock check (runs on every hello) ----------
@@ -1461,13 +1558,14 @@ function checkRoomLock(msg){
 function blockStranger(){
   connected = false;   // first, so the close handlers below stay quiet
   deviceAwaitingFrame = false;
+  ytMutedFallback = false; vmMutedFallback = false; ytCancelEnsure(); vmCancelEnsure();
   partnerName = ""; showPartner();
   try { if (conn) conn.close(); } catch(e){}
   try { if (call) call.close(); } catch(e){}
   els.remoteVideo.srcObject = null;
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner's camera will appear here";
-  setStatus("Someone tried to enter — blocked", false);
+  setStatus("Someone tried to enter — blocked", false, true);
   setTimeout(() => { if (!connected) setStatus("Waiting for your partner…", false); }, 4000);
 }
 
@@ -1485,15 +1583,37 @@ function onMessage(msg){
       if (!checkRoomLock(msg)) return;   // locked room + wrong device = dropped inside
       partnerName = String(msg.name || "").slice(0, 30);
       showPartner();
+      pillNote(partnerName ? (partnerName + " joined") : "Partner joined");
       // Reply so the first joiner also learns our name, and share our source.
       if (!msg.reply) { send({ t: "hello", name: myName, dev: myDeviceToken, reply: true }); if (source.kind) sendLoad(source, true); }
       break;
-    case "load":   applyLoad(msg); break;
-    case "play":   applyPlay(msg); break;
-    case "pause":  applyPause(msg); break;
-    case "seek":   applySeek(msg); break;
+    case "load":
+      applyLoad(msg);
+      if (source.kind && source.kind === msg.kind) pillNote((partnerName || "Partner") + " loaded a video");
+      break;
+    case "play":
+      applyPlay(msg);
+      if (msg.src === source.kind) pillNote((partnerName || "Partner") + " played");
+      break;
+    case "pause":
+      applyPause(msg);
+      if (msg.src === source.kind) pillNote((partnerName || "Partner") + " paused");
+      break;
+    case "seek": {
+      const ahead = typeof msg.time === "number" && msg.time > currentTime() + 2;
+      applySeek(msg);
+      if (msg.src === source.kind) pillNote((partnerName || "Partner") + (ahead ? " skipped ahead" : " went back"));
+      break;
+    }
     case "tick":   applyTick(msg); break;
+    case "tickreq":
+      // Partner came back to their tab and asked for a fresh clock.
+      if (source.kind === "yt" || source.kind === "file" || source.kind === "vimeo")
+        send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
+      break;
     case "chat":   receiveChat(msg); break;
+    case "typing": showPartnerTyping(); break;
+    case "react":  receiveReaction(msg); break;
   }
 }
 
@@ -1502,6 +1622,7 @@ function sendLoad(src, isState){
   if (src.kind === "vimeo") send({ t: "load", kind: "vimeo", vimeoId: src.vimeoId, state: !!isState });
   if (src.kind === "tiktok") send({ t: "load", kind: "tiktok", url: src.url, ttId: src.ttId || null, state: !!isState });
   if (src.kind === "fb") send({ t: "load", kind: "fb", url: src.url, state: !!isState });
+  if (src.kind === "gdrive") send({ t: "load", kind: "gdrive", driveId: src.driveId, state: !!isState });
   if (src.kind === "file") send({ t: "load", kind: "file", url: src.url, state: !!isState });
   if (src.kind === "device") {
     send({ t: "load", kind: "device", state: !!isState });
@@ -1549,6 +1670,22 @@ function parseFacebook(url){
   return null;
 }
 
+/* Google Drive: a FILE link — /file/d/<id>/… or /open?id=<id> —
+   gives us the file id for the official preview player. A folder
+   link returns "folder" so the loader can say exactly what's
+   wrong instead of failing silently. Anything else on
+   drive.google.com returns null. */
+function parseGoogleDrive(url){
+  const s = String(url);
+  if (!/drive\.google\.com\//i.test(s)) return null;
+  if (/\/drive\/folders\/|\/folderview/i.test(s)) return "folder";
+  let m = s.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/i);
+  if (m) return { id: m[1] };
+  m = s.match(/drive\.google\.com\/(?:open|uc)\?[^#]*\bid=([\w-]{10,})/i);
+  if (m) return { id: m[1] };
+  return null;
+}
+
 function srcError(text){
   els.srcMsg.textContent = text;
   els.srcMsg.classList.add("err");
@@ -1562,6 +1699,7 @@ function loadFromInput(){
   const raw = els.srcInput.value.trim();
   els.srcMsg.textContent = ""; els.srcMsg.classList.remove("err");
   if (!raw) return;
+  sourceLoadedBy = myName;
   const ytId = parseYouTubeId(raw);
   if (ytId) {
     setSource({ kind: "yt", ytId });
@@ -1596,6 +1734,20 @@ function loadFromInput(){
     srcError("That Facebook link doesn't look like a video — open the video itself and copy its link.");
     return;
   }
+  const gd = parseGoogleDrive(raw);
+  if (gd === "folder") {
+    srcError("That looks like a Drive folder — open the video file itself and share its link.");
+    return;
+  }
+  if (gd) {
+    setSource({ kind: "gdrive", driveId: gd.id });
+    sendLoad(source, false);
+    return;   // setSource carries the honest no-sync label
+  }
+  if (/drive\.google\.com/i.test(raw)) {
+    srcError("That Drive link doesn't point at a video file — open the file in Drive, tap Share → Copy link, and paste that.");
+    return;
+  }
   if (/^https?:\/\/.+/i.test(raw)) {
     setSource({ kind: "file", url: raw });
     sendLoad(source, false);
@@ -1605,24 +1757,97 @@ function loadFromInput(){
   srcError("That doesn't look like a YouTube, Vimeo, TikTok, Facebook or video link.");
 }
 
+/* Is this load message naming the exact source already loaded?
+   Both sides share their state when a connection opens (and again
+   on hello), so without a guard the same "state" load lands twice
+   and the video visibly restarts from the beginning. */
+function sameSourceAsCurrent(msg){
+  if (!source.kind || source.kind !== msg.kind) return false;
+  switch (msg.kind) {
+    case "yt": return source.ytId === String(msg.ytId);
+    case "vimeo": return source.vimeoId === String(msg.vimeoId);
+    case "file": return source.url === String(msg.url);
+    case "tiktok": return source.url === String(msg.url);
+    case "fb": return source.url === String(msg.url);
+    case "gdrive": return source.driveId === String(msg.driveId);
+    case "device": return true;
+    default: return false;
+  }
+}
+
 function applyLoad(msg){
-  if (msg.kind === "yt" && msg.ytId) setSource({ kind: "yt", ytId: String(msg.ytId) });
-  else if (msg.kind === "vimeo" && msg.vimeoId) setSource({ kind: "vimeo", vimeoId: String(msg.vimeoId) });
-  else if (msg.kind === "tiktok" && msg.url) setSource({ kind: "tiktok", url: String(msg.url), ttId: msg.ttId ? String(msg.ttId) : null });
-  else if (msg.kind === "fb" && msg.url) setSource({ kind: "fb", url: String(msg.url) });
-  else if (msg.kind === "file" && msg.url) setSource({ kind: "file", url: String(msg.url) });
-  else if (msg.kind === "device") setSource({ kind: "device", host: false });
+  const dup = !!msg.state && sameSourceAsCurrent(msg);
+  if (!dup) {
+    sourceLoadedBy = partnerName || "Partner";
+    if (msg.kind === "yt" && msg.ytId) setSource({ kind: "yt", ytId: String(msg.ytId) });
+    else if (msg.kind === "vimeo" && msg.vimeoId) setSource({ kind: "vimeo", vimeoId: String(msg.vimeoId) });
+    else if (msg.kind === "tiktok" && msg.url) setSource({ kind: "tiktok", url: String(msg.url), ttId: msg.ttId ? String(msg.ttId) : null });
+    else if (msg.kind === "fb" && msg.url) setSource({ kind: "fb", url: String(msg.url) });
+    else if (msg.kind === "gdrive" && msg.driveId) setSource({ kind: "gdrive", driveId: String(msg.driveId) });
+    else if (msg.kind === "file" && msg.url) setSource({ kind: "file", url: String(msg.url) });
+    else if (msg.kind === "device") setSource({ kind: "device", host: false });
+  }
+  // A remote load means "play this" — make sure it actually starts
+  // on this phone too (verified play + muted-autoplay rescue).
+  if (msg.kind === "yt") ytEnsurePlaying();
+  else if (msg.kind === "vimeo") vmEnsurePlaying();
+}
+
+/* ---------- Now-playing line ----------
+   A slim line in the source area: what's loaded and who loaded
+   it. The label is the real video title when a player API
+   provides it (YouTube getVideoData, Vimeo getVideoTitle) and a
+   plain source label otherwise. Built with text nodes only —
+   titles are remote data and never become markup. */
+function sourceKindLabel(src){
+  switch (src.kind) {
+    case "yt": return "YouTube video";
+    case "vimeo": return "Vimeo video";
+    case "file": return "Video link";
+    case "device": return src.host ? "Movie from your device" : ("Movie from " + (partnerName || "your partner") + "'s device");
+    case "tiktok": return "TikTok video";
+    case "fb": return "Facebook video";
+    case "gdrive": return "Google Drive video";
+    default: return "";
+  }
+}
+function renderNowPlaying(){
+  if (!nowPlayingLabel) { els.nowPlaying.classList.add("hidden"); return; }
+  els.nowPlaying.textContent = "";
+  const b = document.createElement("b");
+  b.textContent = "Now playing: ";
+  els.nowPlaying.appendChild(b);
+  els.nowPlaying.appendChild(document.createTextNode(
+    nowPlayingLabel + (sourceLoadedBy ? (" — loaded by " + sourceLoadedBy) : "")));
+  els.nowPlaying.classList.remove("hidden");
+}
+function refreshYtTitle(){
+  if (!ytPlayer || !ytReady || source.kind !== "yt") return;
+  try {
+    const d = ytPlayer.getVideoData();
+    if (d && d.title) { nowPlayingLabel = d.title; renderNowPlaying(); }
+  } catch(e){}
+}
+function refreshVmTitle(){
+  if (!vmPlayer || source.kind !== "vimeo") return;
+  try {
+    vmPlayer.getVideoTitle().then(t => {
+      if (t && source.kind === "vimeo") { nowPlayingLabel = t; renderNowPlaying(); }
+    }).catch(()=>{});
+  } catch(e){}
 }
 
 function setSource(src){
   const wasDeviceHost = source.kind === "device" && source.host;
   source = src;
+  nowPlayingLabel = sourceKindLabel(src);
+  renderNowPlaying();
   setBrightness(1);   // every new source starts from a clean, untouched picture
   els.stageEmpty.classList.add("hidden");
   if (!(src.kind === "device" && !src.host)) els.deviceVideo.classList.add("hidden");
   if (wasDeviceHost && !(src.kind === "device" && src.host)) stopMovieStream();
   if (src.kind !== "vimeo") { els.vmHolder.classList.add("hidden"); pauseVimeoPlayer(); }
-  if (src.kind !== "tiktok" && src.kind !== "fb") { els.embedHolder.classList.add("hidden"); clearEmbed(); }
+  if (src.kind !== "tiktok" && src.kind !== "fb" && src.kind !== "gdrive") { els.embedHolder.classList.add("hidden"); clearEmbed(); }
   if (src.kind === "yt") {
     els.fileVideo.classList.add("hidden");
     if (!els.fileVideo.paused) els.fileVideo.pause();
@@ -1676,6 +1901,16 @@ function setSource(src){
        play: Facebook refuses many videos (private, profile,
        some reels) inside other sites — the frame may stay blank. */
     els.srcMsg.textContent = "Facebook public videos only — private/reel links may refuse to play. Press play on both sides; no sync controls.";
+    els.srcMsg.classList.remove("err");
+  } else if (src.kind === "gdrive") {
+    hidePlayersForEmbed();
+    els.embedHolder.classList.remove("hidden");
+    buildDriveEmbed(src.driveId);
+    /* The Drive preview player exposes no API, so — like TikTok
+       and Facebook — there is deliberately no sync for this kind,
+       and the file only plays if its owner shared it with
+       "Anyone with the link". The label says both, up front. */
+    els.srcMsg.textContent = "Google Drive — the file must be shared 'Anyone with the link'. Press play on both sides; no sync controls.";
     els.srcMsg.classList.remove("err");
   }
 }
@@ -1737,6 +1972,21 @@ function buildFacebookEmbed(url){
   els.embedHolder.appendChild(f);
 }
 
+/* Google Drive via the OFFICIAL preview player. The file id was
+   extracted from the shared link; the preview iframe is the only
+   sanctioned way to play a Drive file inside another page. It
+   exposes no control API (no sync), and Drive itself refuses
+   files that aren't shared "Anyone with the link". */
+function buildDriveEmbed(id){
+  clearEmbed();
+  const f = document.createElement("iframe");
+  f.src = "https://drive.google.com/file/d/" + encodeURIComponent(id) + "/preview";
+  f.allow = "autoplay; encrypted-media; picture-in-picture";
+  f.allowFullscreen = true;
+  f.title = "Google Drive video";
+  els.embedHolder.appendChild(f);
+}
+
 /* Receiver side of device mode: the stage stays CLEAN BLACK until
    the partner's movie actually starts playing — no banner or text
    is ever parked on the picture. The wait is reported through the
@@ -1779,6 +2029,7 @@ els.fileInput.addEventListener("change", () => {
   if (!file) return;
   if (deviceUrl) { try { URL.revokeObjectURL(deviceUrl); } catch(e){} deviceUrl = null; }
   deviceUrl = URL.createObjectURL(file);
+  sourceLoadedBy = myName;
   setSource({ kind: "device", host: true, url: deviceUrl });
   sendLoad(source, false);
   els.srcMsg.textContent = connected
@@ -1819,9 +2070,19 @@ function stopMovieStream(){
   if (deviceUrl) { try { URL.revokeObjectURL(deviceUrl); } catch(e){} deviceUrl = null; }
 }
 
-/* ---------- YouTube player ---------- */
-window.onYouTubeIframeAPIReady = function(){ ytApiReady = true; if (pendingYtId) createYtPlayer(pendingYtId); };
+/* ---------- YouTube player ----------
+   The player is created UP FRONT — as soon as the IFrame API is
+   ready, and checked again when a room is entered — so it is
+   already warm when the first load arrives on either phone. A
+   load that lands before onReady is queued in pendingYtId and
+   applied the moment the player reports ready. */
+window.onYouTubeIframeAPIReady = function(){ ytApiReady = true; ensureYtPlayer(); };
 let pendingYtId = null;
+
+function ensureYtPlayer(){
+  if (ytPlayer || !ytApiReady) return;
+  createYtPlayer(pendingYtId);   // may be null — an empty player, ready and waiting
+}
 
 function loadYouTube(videoId){
   if (ytPlayer && ytReady) {
@@ -1829,27 +2090,37 @@ function loadYouTube(videoId){
     ytPlayer.loadVideoById(videoId);
     return;
   }
-  pendingYtId = videoId;
-  if (ytApiReady) createYtPlayer(videoId);
-  // else onYouTubeIframeAPIReady will create it
+  pendingYtId = videoId;   // applied by onReady, or by createYtPlayer below
+  if (!ytPlayer && ytApiReady) createYtPlayer(videoId);
 }
 
 function createYtPlayer(videoId){
   pendingYtId = null;
-  ytPlayer = new YT.Player(els.ytHolder, {
+  const opts = {
     width: "100%", height: "100%",
-    videoId: videoId,
     playerVars: { playsinline: 1, rel: 0, modestbranding: 1 },
     events: {
-      onReady: () => { ytReady = true; },
+      onReady: () => {
+        ytReady = true;
+        const id = pendingYtId; pendingYtId = null;
+        // Only load it if YouTube is still the current source — the
+        // user may have switched to something else while it warmed up.
+        if (id && source.kind === "yt") {
+          suppress();
+          try { ytPlayer.loadVideoById(id); } catch(e){}
+        }
+      },
       onStateChange: onYtStateChange,
     },
-  });
-  // YT replaces the holder div with an iframe; keep holder visible.
-  els.ytHolder.classList.remove("hidden");
+  };
+  if (videoId) opts.videoId = videoId;
+  ytPlayer = new YT.Player(els.ytHolder, opts);
+  // YT replaces the holder div with an iframe — track the live node.
+  const live = $("ytHolder"); if (live) els.ytHolder = live;
 }
 
 function onYtStateChange(e){
+  if (e.data === YT.PlayerState.PLAYING) refreshYtTitle();
   if (source.kind !== "yt" || suppressing()) return;
   const t = safeYtTime();
   if (e.data === YT.PlayerState.PLAYING) send({ t: "play", src: "yt", time: t });
@@ -1857,6 +2128,51 @@ function onYtStateChange(e){
 }
 function safeYtTime(){ try { return ytPlayer.getCurrentTime() || 0; } catch(e){ return 0; } }
 function ytIsPlaying(){ try { return ytPlayer.getPlayerState() === YT.PlayerState.PLAYING; } catch(e){ return false; } }
+
+/* ---------- YouTube autoplay rescue ----------
+   A programmatic playVideo() on a phone that never touched the
+   iframe is often blocked by the browser's autoplay-with-sound
+   policy — the video sits cued while the partner watches alone.
+   The cure: try to play, verify by polling the state, and if it
+   still isn't playing, fall back to MUTED autoplay (always
+   allowed) and say so in the status pill above the stage — never
+   on the stage. The first tap anywhere on the page then restores
+   the sound (see the pointerdown listener by doPlay/doPause). */
+let ytPlayGen = 0, ytEnsureTimer = null;
+function ytCancelEnsure(){
+  ytPlayGen++;
+  if (ytEnsureTimer) { clearTimeout(ytEnsureTimer); ytEnsureTimer = null; }
+}
+function ytEnsurePlaying(){
+  if (source.kind !== "yt") return;
+  const gen = ++ytPlayGen;
+  if (ytEnsureTimer) { clearTimeout(ytEnsureTimer); ytEnsureTimer = null; }
+  let waitPolls = 0, polls = 0, triedPlay = false;
+  const step = () => {
+    ytEnsureTimer = null;
+    if (gen !== ytPlayGen || source.kind !== "yt") return;
+    if (!ytPlayer || !ytReady || typeof YT === "undefined") {
+      if (++waitPolls <= 12) ytEnsureTimer = setTimeout(step, 400);   // player still warming up — keep waiting
+      return;
+    }
+    let st = -99;
+    try { st = ytPlayer.getPlayerState(); } catch(e){}
+    if (st === YT.PlayerState.PLAYING) return;
+    if (!triedPlay) { triedPlay = true; suppress(); try { ytPlayer.playVideo(); } catch(e){} }
+    polls++;
+    if (polls <= 5) { ytEnsureTimer = setTimeout(step, 400); return; }
+    if (st === YT.PlayerState.BUFFERING) return;   // on its way — the 4s heartbeat will re-check
+    // Still not playing: autoplay with sound was blocked. Muted
+    // autoplay is always allowed — start the picture now.
+    try {
+      const v = ytPlayer.getVolume();
+      ytPreMuteVol = (typeof v === "number" && v > 0) ? v : 100;
+    } catch(e){ ytPreMuteVol = 100; }
+    try { ytPlayer.mute(); ytPlayer.playVideo(); } catch(e){}
+    if (!ytMutedFallback) { ytMutedFallback = true; updateMutedNotice(); }
+  };
+  step();
+}
 
 /* ---------- Vimeo player (official Player SDK, FULLY SYNCED) ----------
    Wired exactly like YouTube: play / pause / seeked events are
@@ -1869,6 +2185,8 @@ function ytIsPlaying(){ try { return ytPlayer.getPlayerState() === YT.PlayerStat
    times a second — fresher than the heartbeat needs). The SDK
    script itself loads lazily, only when a Vimeo link is used. */
 let vmPlayer = null, vmReady = false, pendingVmId = null;
+let vmCurrentId = null;
+let vmMutedFallback = false, vmPreMuteVol = 1;   // autoplay-block rescue state (see vmEnsurePlaying)
 let vmTime = 0, vmPlaying = false, vmVolume = null;
 let vmSdkPromise = null;
 
@@ -1886,11 +2204,13 @@ function loadVimeoSdk(){
 }
 
 function loadVimeo(videoId){
-  if (vmPlayer) {
+  if (vmPlayer && vmReady) {
     suppress();
+    vmCurrentId = videoId;
     try { const p = vmPlayer.loadVideo(videoId); if (p && p.catch) p.catch(()=>{}); } catch(e){}
     return;
   }
+  if (vmPlayer) { pendingVmId = videoId; return; }   // constructed but not ready yet — queued for ready()
   pendingVmId = videoId;
   loadVimeoSdk().then(ok => {
     if (!ok) { srcError("Couldn't load the Vimeo player — check your connection and try the link again."); return; }
@@ -1900,6 +2220,7 @@ function loadVimeo(videoId){
 
 function createVmPlayer(videoId){
   pendingVmId = null;
+  vmCurrentId = videoId;
   vmTime = 0; vmPlaying = false;
   try {
     vmPlayer = new Vimeo.Player(els.vmHolder, {
@@ -1909,13 +2230,22 @@ function createVmPlayer(videoId){
     srcError("Couldn't start the Vimeo player — try the link again.");
     return;
   }
+  // The SDK swaps the holder element for an iframe — track the live node.
+  const liveVm = $("vmHolder"); if (liveVm) els.vmHolder = liveVm;
   vmPlayer.ready().then(() => {
     vmReady = true;
+    // A load that arrived while the player was warming up applies now.
+    if (pendingVmId && pendingVmId !== vmCurrentId && source.kind === "vimeo") {
+      const id = pendingVmId; pendingVmId = null; vmCurrentId = id;
+      suppress();
+      try { const p = vmPlayer.loadVideo(id); if (p && p.catch) p.catch(()=>{}); } catch(e){}
+    }
     vmPlayer.getVolume().then(v => { if (typeof v === "number" && isFinite(v)) vmVolume = v; }).catch(()=>{});
     vmPlayer.getCurrentTime().then(t => { if (typeof t === "number" && isFinite(t)) vmTime = t; }).catch(()=>{});
   }).catch(()=>{});
   vmPlayer.on("play", d => {
     vmPlaying = true;
+    refreshVmTitle();
     if (d && typeof d.seconds === "number") vmTime = d.seconds;
     if (source.kind !== "vimeo" || suppressing()) return;
     send({ t: "play", src: "vimeo", time: vmTime });
@@ -1941,10 +2271,46 @@ function pauseVimeoPlayer(){
   try { const p = vmPlayer.pause(); if (p && p.catch) p.catch(()=>{}); } catch(e){}
 }
 
+/* Vimeo autoplay rescue — the same pattern as YouTube's: verify
+   the play actually took (the SDK reports state through its
+   events, cached in vmPlaying); if not, drop to volume 0 — muted
+   autoplay is always allowed — flag it, and let the first tap
+   anywhere on the page restore the sound. */
+let vmPlayGen = 0, vmEnsureTimer = null;
+function vmCancelEnsure(){
+  vmPlayGen++;
+  if (vmEnsureTimer) { clearTimeout(vmEnsureTimer); vmEnsureTimer = null; }
+}
+function vmEnsurePlaying(){
+  if (source.kind !== "vimeo" || !vmPlayer) return;
+  const gen = ++vmPlayGen;
+  if (vmEnsureTimer) { clearTimeout(vmEnsureTimer); vmEnsureTimer = null; }
+  let polls = 0;
+  const step = () => {
+    vmEnsureTimer = null;
+    if (gen !== vmPlayGen || source.kind !== "vimeo" || !vmPlayer) return;
+    if (vmPlaying) return;
+    if (polls === 0) { suppress(); try { const p = vmPlayer.play(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+    polls++;
+    if (polls <= 5) { vmEnsureTimer = setTimeout(step, 400); return; }
+    if (vmPlaying) return;
+    vmPreMuteVol = (typeof vmVolume === "number" && vmVolume > 0) ? vmVolume : 1;
+    try { const pv = vmPlayer.setVolume(0); if (pv && pv.catch) pv.catch(()=>{}); } catch(e){}
+    try { const p2 = vmPlayer.play(); if (p2 && p2.catch) p2.catch(()=>{}); } catch(e){}
+    if (!vmMutedFallback) { vmMutedFallback = true; updateMutedNotice(); }
+  };
+  step();
+}
+
 /* ---------- file video events ---------- */
 els.fileVideo.addEventListener("play",  () => { if (source.kind === "file" && !suppressing()) send({ t: "play",  src: "file", time: els.fileVideo.currentTime }); });
 els.fileVideo.addEventListener("pause", () => { if (source.kind === "file" && !suppressing()) send({ t: "pause", src: "file", time: els.fileVideo.currentTime }); });
 els.fileVideo.addEventListener("seeked", () => { if (source.kind === "file" && !suppressing()) send({ t: "seek", src: "file", time: els.fileVideo.currentTime }); });
+els.fileVideo.addEventListener("error", () => {
+  // A dead link or an unsupported format must say so, not sit black.
+  if (source.kind === "file" || (source.kind === "device" && source.host))
+    srcError("Couldn't play that video — the link may be dead, or the format isn't supported by this browser.");
+});
 
 /* ============================================================
    APPLYING REMOTE SYNC ACTIONS
@@ -1963,16 +2329,38 @@ function isPlaying(){
 }
 function doPlay(){
   suppress();
-  if (source.kind === "yt" && ytPlayer && ytReady) ytPlayer.playVideo();
-  else if (source.kind === "vimeo" && vmPlayer) { try { const p = vmPlayer.play(); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+  if (source.kind === "yt") ytEnsurePlaying();   // verified play, with the muted-autoplay rescue
+  else if (source.kind === "vimeo") vmEnsurePlaying();
   else if (source.kind === "file") els.fileVideo.play().catch(()=>{});
 }
 function doPause(){
   suppress();
-  if (source.kind === "yt" && ytPlayer && ytReady) ytPlayer.pauseVideo();
-  else if (source.kind === "vimeo") pauseVimeoPlayer();
+  if (source.kind === "yt") { ytCancelEnsure(); if (ytPlayer && ytReady) ytPlayer.pauseVideo(); }
+  else if (source.kind === "vimeo") { vmCancelEnsure(); pauseVimeoPlayer(); }
   else if (source.kind === "file") els.fileVideo.pause();
 }
+
+/* Muted-fallback notice + rescue: while either player is running
+   muted because autoplay-with-sound was blocked, the status pill
+   above the stage (never the stage itself) says so. The first
+   tap anywhere on the page — any control counts — restores the
+   viewer's chosen volume and clears the notice. */
+function updateMutedNotice(){
+  if (ytMutedFallback || vmMutedFallback) setStatus("Partner's movie is playing muted — tap anywhere once for sound", true);
+  else if (connected) setStatus("Connected · in sync", true);
+}
+document.addEventListener("pointerdown", () => {
+  if (ytMutedFallback) {
+    ytMutedFallback = false;
+    if (ytPlayer) { try { ytPlayer.unMute(); ytPlayer.setVolume(ytPreMuteVol); } catch(e){} }
+    updateMutedNotice();
+  }
+  if (vmMutedFallback) {
+    vmMutedFallback = false;
+    if (vmPlayer) { try { const p = vmPlayer.setVolume(vmPreMuteVol); if (p && p.catch) p.catch(()=>{}); } catch(e){} }
+    updateMutedNotice();
+  }
+}, true);
 function doSeek(t){
   if (typeof t !== "number" || !isFinite(t)) return;
   suppress();
@@ -2011,11 +2399,69 @@ setInterval(() => {
     send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
 }, 4000);
 
+/* Coming back to the tab: background tabs throttle timers, so the
+   heartbeat may have missed beats and the two clocks drifted.
+   Ask the partner for a fresh tick the moment we return. */
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible" || !connected) return;
+  if (source.kind === "yt" || source.kind === "file" || source.kind === "vimeo")
+    send({ t: "tickreq" });
+});
+
 /* ---------- manual sync button ---------- */
 els.syncBtn.addEventListener("click", () => {
   if (connected && (source.kind === "yt" || source.kind === "file" || source.kind === "vimeo"))
     send({ t: "tick", src: source.kind, time: currentTime(), playing: isPlaying() });
 });
+
+/* ============================================================
+   QUICK REACTIONS (Rave-style)
+   The React button in the control row opens a small strip of
+   five emojis. Tapping one sends it over the data connection
+   and floats it, large, up over the stage on BOTH phones —
+   gone within ~2 seconds. Rate-limited to one per second per
+   side, on send and on display. Received reactions are
+   whitelist-checked: only the five known emojis can ever float.
+   ============================================================ */
+const REACTIONS = ["❤️", "😂", "😮", "👏", "🍿"];
+let reactStripOpen = false;
+let lastReactSentAt = 0, lastReactShownAt = 0;
+let reactFloatTimer = null;
+for (const em of REACTIONS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = em;
+  b.setAttribute("aria-label", "Send reaction");
+  b.addEventListener("click", () => sendReaction(em));
+  els.reactStrip.appendChild(b);
+}
+els.reactBtn.addEventListener("click", () => {
+  reactStripOpen = !reactStripOpen;
+  els.reactStrip.classList.toggle("hidden", !reactStripOpen);
+  pokeChrome();
+});
+function sendReaction(em){
+  const t = now();
+  if (t - lastReactSentAt < 1000) return;   // one per second
+  lastReactSentAt = t;
+  showReaction(em);
+  send({ t: "react", em: em });
+}
+function receiveReaction(msg){
+  if (!msg || !REACTIONS.includes(msg.em)) return;
+  if (now() - lastReactShownAt < 1000) return;   // display-side rate limit too
+  showReaction(msg.em);
+}
+function showReaction(em){
+  lastReactShownAt = now();
+  els.reactFloat.textContent = em;
+  els.reactFloat.classList.remove("hidden");
+  els.reactFloat.classList.remove("go");
+  void els.reactFloat.offsetWidth;   // restart the float animation
+  els.reactFloat.classList.add("go");
+  if (reactFloatTimer) clearTimeout(reactFloatTimer);
+  reactFloatTimer = setTimeout(() => { reactFloatTimer = null; els.reactFloat.classList.add("hidden"); }, 2000);
+}
 
 /* ============================================================
    TEXT CHAT — live over the same PeerJS data connection, plus a
@@ -2033,93 +2479,140 @@ els.syncBtn.addEventListener("click", () => {
    All rendering uses textContent, never innerHTML, so names and
    text can't inject HTML.
    ============================================================ */
-/* Chat presentation: ONE panel, two presentations.
-   - Normal room layout: #chatPanel is a dedicated, always-visible
-     section of the page (no toggle, no hunting for a button).
-   - Fullscreen: the same node moves inside #stageWrap and becomes
-     a glass overlay, opened from the liquid-glass button on the
-     stage; when a message lands while the chat isn't visible, an
-     unread count appears on that button and a last-message
-     preview bubble pops up near it for ~4s.
-   Same list, same input, same send path — never two stores. */
-let chatOverlayOpen = false;
+/* Chat presentation: ONE panel, ONE home — the dedicated chat
+   section of the room layout (the right sidebar on desktop).
+   Nothing chat-related ever appears on or over the stage: in
+   fullscreen there is no chat access at all (leave fullscreen
+   with ✕ to chat). Messages that arrive while the section isn't
+   visible — scrolled away, or while watching fullscreen — are
+   counted silently in the section heading: "Chat (2)". */
 let unreadCount = 0;
 let chatSectionVisible = false;
 const chatIds = new Set();     // ids already rendered here
 const storedIds = new Set();   // ids believed to be in the 24h store
 let chatPollTimer = null;
 let chatHistoryLoaded = false;
-const chatPanelHomeNext = els.chatPanel.nextSibling;   // the panel's home slot in the room layout
 
 function chatIsPerceivable(){
-  return chatOverlayOpen || (!fsActive() && chatSectionVisible);
+  return !fsActive() && chatSectionVisible;
 }
 
-let previewTimer = null, previewHideTimer = null;
-function markChatUnread(name, text){
-  unreadCount++;
-  els.glassChatBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
-  els.glassChatBadge.classList.remove("hidden");
-  els.chatPreviewWho.textContent = name;
-  els.chatPreviewText.textContent = text;
-  els.chatPreview.classList.remove("hidden");
-  els.chatPreview.classList.remove("fade");
-  if (previewTimer) clearTimeout(previewTimer);
-  if (previewHideTimer) clearTimeout(previewHideTimer);
-  previewTimer = setTimeout(() => {
-    els.chatPreview.classList.add("fade");
-    previewHideTimer = setTimeout(() => els.chatPreview.classList.add("hidden"), 450);
-  }, 4000);
+function updateChatHeading(){
+  if (partnerTyping) return;   // the typing line owns the heading while it's up
+  els.chatHeading.textContent = unreadCount > 0 ? ("Chat (" + unreadCount + ")") : "Chat";
 }
-function hideChatPreview(){
-  if (previewTimer) clearTimeout(previewTimer);
-  if (previewHideTimer) clearTimeout(previewHideTimer);
-  els.chatPreview.classList.add("hidden");
+function markChatUnread(){
+  unreadCount++;
+  updateChatHeading();
 }
 function clearChatUnread(){
+  if (!unreadCount) return;
   unreadCount = 0;
-  els.glassChatBadge.classList.add("hidden");
+  updateChatHeading();
 }
 
-function openChat(){
-  clearChatUnread();
-  hideChatPreview();
-  if (fsActive()) {
-    chatOverlayOpen = true;
-    els.chatPanel.classList.remove("hidden");
-  } else {
-    try { els.chatPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){}
+/* ---------- Typing indicator ----------
+   A lightweight "typing" event over the data connection,
+   throttled to one per 2.5s while the local user types. On the
+   receiving side the chat section heading — and only the
+   heading — shows "<name> is typing…", reverting after ~2.5s of
+   silence or the moment their message actually arrives. */
+let partnerTyping = false, typingTimer = null;
+function showPartnerTyping(){
+  partnerTyping = true;
+  els.chatHeading.textContent = (partnerName || "Partner") + " is typing…";
+  if (typingTimer) clearTimeout(typingTimer);
+  typingTimer = setTimeout(() => { typingTimer = null; partnerTyping = false; updateChatHeading(); }, 2500);
+}
+function clearPartnerTyping(){
+  if (typingTimer) { clearTimeout(typingTimer); typingTimer = null; }
+  if (partnerTyping) { partnerTyping = false; updateChatHeading(); }
+}
+let lastTypingSent = 0;
+els.chatInput.addEventListener("input", () => {
+  if (!connected) return;
+  const t = now();
+  if (t - lastTypingSent < 2500) return;
+  lastTypingSent = t;
+  send({ t: "typing" });
+});
+
+/* ---------- Keyboard-aware chat + fast send ----------
+   When the on-screen keyboard opens, the visible page shrinks
+   and the chat input would hide behind it. While the input is
+   focused we track the VisualViewport: the room gains bottom
+   room equal to the keyboard's overlap so the input row (and
+   the latest messages above it) can sit just above the
+   keyboard, the input is scrolled into view, and the message
+   banner stays pinned to the visual viewport's top. When the
+   keyboard closes the overlap returns to 0 and the extra room
+   is removed — no jumpiness, nothing left behind.
+   Fast send: Send never blurs the input (the tap's default
+   focus-stealing is prevented, and sendChat refocuses anyway),
+   so the keyboard stays up and the next message can be typed
+   instantly. Enter submits (single-line input). */
+let kbOverlap = 0;
+function onViewportChange(){
+  const vv = window.visualViewport;
+  if (!vv) return;
+  kbOverlap = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+  try {
+    els.room.style.paddingBottom = kbOverlap > 0 ? ((22 + kbOverlap) + "px") : "";
+    els.msgBanner.style.top = (10 + (vv.offsetTop || 0)) + "px";
+  } catch(e){}
+  if (kbOverlap > 0 && document.activeElement === els.chatInput) {
+    try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){}
   }
-  els.chatList.scrollTop = els.chatList.scrollHeight;
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener("resize", onViewportChange);
+  window.visualViewport.addEventListener("scroll", onViewportChange);
+}
+els.chatInput.addEventListener("focus", () => {
+  // Let the keyboard finish its opening animation, then settle
+  // the input row into view just above it.
   setTimeout(() => {
-    try { els.chatInput.focus({ preventScroll: true }); }
-    catch(e) { try { els.chatInput.focus(); } catch(e2){} }
-  }, 80);
-}
-function closeChatOverlay(){
-  chatOverlayOpen = false;
-  if (fsActive()) els.chatPanel.classList.add("hidden");
-}
-els.glassChatBtn.addEventListener("click", openChat);
-els.chatPreview.addEventListener("click", openChat);
-els.chatCloseBtn.addEventListener("click", closeChatOverlay);
+    onViewportChange();
+    try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){}
+  }, 350);
+});
+els.chatSendBtn.addEventListener("pointerdown", e => { e.preventDefault(); });   // a Send tap must not blur the input / drop the keyboard
+els.emojiBtn.addEventListener("pointerdown", e => { e.preventDefault(); });      // same for the emoji toggle
 els.chatInput.addEventListener("focus", clearChatUnread);
 
-/* Fullscreen placement: entering fullscreen moves the one chat
-   panel into the stage wrapper as a glass overlay; leaving puts
-   it back as the room's dedicated section. Same node — the list,
-   the input and every listener travel with it. */
-function placeChatForFullscreen(){
-  els.stageWrap.appendChild(els.chatPanel);
-  els.chatPanel.classList.add("fsoverlay");
-  els.chatPanel.classList.toggle("hidden", !chatOverlayOpen);
+/* ---------- Incoming-message banner ----------
+   When a partner message lands while the chat section is NOT on
+   screen, a banner slides down at the top (of the page, or of
+   the fullscreen stage wrapper) with the sender's name and the
+   message. ~4 seconds, then it slides away. A newer message
+   replaces the content and resets the timer — never stacked.
+   Tapping it dismisses it and, in normal view, scrolls to the
+   chat section. It never appears while the chat is visible. */
+let bannerTimer = null;
+function showMsgBanner(name, text){
+  els.bannerWho.textContent = name;
+  els.bannerText.textContent = text.length > 90 ? (text.slice(0, 90) + "…") : text;
+  els.msgBanner.classList.add("show");
+  if (bannerTimer) clearTimeout(bannerTimer);
+  bannerTimer = setTimeout(hideMsgBanner, 4000);
 }
-function placeChatForRoom(){
-  chatOverlayOpen = false;
-  els.chatPanel.classList.remove("fsoverlay");
-  els.chatPanel.classList.remove("hidden");
-  els.room.insertBefore(els.chatPanel, chatPanelHomeNext);
+function hideMsgBanner(){
+  if (bannerTimer) { clearTimeout(bannerTimer); bannerTimer = null; }
+  els.msgBanner.classList.remove("show");
 }
+els.msgBanner.addEventListener("click", () => {
+  hideMsgBanner();
+  clearChatUnread();
+  if (!fsActive()) {
+    try { els.chatPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){}
+  }
+});
+/* The banner follows the fullscreen boundary like the controls:
+   inside the stage wrapper while fullscreen, at the page top
+   otherwise. */
+function placeBannerForFullscreen(){ els.stageWrap.appendChild(els.msgBanner); }
+function placeBannerForRoom(){ try { els.room.insertBefore(els.msgBanner, els.stageWrap); } catch(e){} }
+
 try {
   new IntersectionObserver(entries => {
     for (const en of entries) chatSectionVisible = en.isIntersecting;
@@ -2127,7 +2620,53 @@ try {
 } catch(e) { chatSectionVisible = true; }
 
 els.chatSendBtn.addEventListener("click", sendChat);
-els.chatInput.addEventListener("keydown", e => { if (e.key === "Enter") sendChat(); });
+els.chatInput.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) sendChat(); });
+
+/* ---------- Emoji panel ----------
+   48 common emojis as plain buttons — no library, no images.
+   Emojis are ordinary unicode text: they ride the exact same
+   send path, live protocol and encrypted 24h history as any
+   other character (TextEncoder/TextDecoder handle them, and the
+   encrypt/decrypt roundtrip is verified). The panel lives above
+   the input inside the chat section — never over the stage —
+   and closes on Send or when the emoji button is tapped again. */
+const EMOJIS = [
+  "😀","😂","🤣","😊","😍","😘","😎","🤗",
+  "😅","😭","😱","🤔","🥺","😴","🤯","😇",
+  "👍","👎","👏","🙏","💪","🤝","👋","✌️",
+  "❤️","💖","💔","🔥","✨","🎉","🎊","🥳",
+  "🍿","🎬","📺","🎵","🎶","🍕","🍔","🍟",
+  "☕","🍻","😺","🌙","⭐","💯","🎁","🌹",
+];
+let emojiOpen = false;
+function setEmojiPanel(open){
+  emojiOpen = open;
+  els.emojiPanel.classList.toggle("hidden", !open);
+}
+for (const em of EMOJIS) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.textContent = em;
+  b.setAttribute("aria-label", "Insert emoji");
+  b.addEventListener("pointerdown", e => { e.preventDefault(); });   // keep the keyboard up while picking
+  b.addEventListener("click", () => insertEmoji(em));
+  els.emojiPanel.appendChild(b);
+}
+els.emojiBtn.addEventListener("click", () => {
+  setEmojiPanel(!emojiOpen);
+  els.chatInput.focus();
+});
+function insertEmoji(em){
+  const input = els.chatInput;
+  const start = (typeof input.selectionStart === "number") ? input.selectionStart : input.value.length;
+  const end = (typeof input.selectionEnd === "number") ? input.selectionEnd : input.value.length;
+  const before = input.value.slice(0, start);
+  const after = input.value.slice(end);
+  input.value = (before + em + after).slice(0, 500);   // the input's own cap, enforced for programmatic inserts too
+  const pos = Math.min(before.length + em.length, input.value.length);
+  input.focus();
+  try { input.setSelectionRange(pos, pos); } catch(e){}
+}
 
 function chatMsgId(){
   const rnd = new Uint8Array(6);
@@ -2139,13 +2678,19 @@ function sendChat(){
   const text = els.chatInput.value.trim();
   if (!text) return;
   clearChatUnread();
-  hideChatPreview();
+  setEmojiPanel(false);
   const clean = text.slice(0, 500);
   const id = chatMsgId();
   const ts = now();
-  if (connected) send({ t: "chat", id: id, name: myName, text: clean, ts: ts });
-  addChatMessage(myName, clean, true, id);
-  chatStorePost(id, myName, clean, ts);   // kept 24h, even if the partner is away
+  const quote = replyTarget
+    ? { qid: replyTarget.id || "", qname: replyTarget.name || "", qtext: String(replyTarget.text || "").slice(0, 120) }
+    : null;
+  const msg = { t: "chat", id: id, name: myName, text: clean, ts: ts };
+  if (quote) msg.quote = quote;
+  if (connected) send(msg);
+  addChatMessage(myName, clean, true, id, ts, quote);
+  chatStorePost(id, myName, clean, ts, quote);   // kept 24h, even if the partner is away
+  clearReplyTarget();
   if (!connected) {
     els.chatInput.placeholder = "Partner isn't here yet — they'll see this when they join.";
     setTimeout(() => { els.chatInput.placeholder = "Type a message…"; }, 3000);
@@ -2160,14 +2705,103 @@ function receiveChat(msg){
   const name = String(msg.name || partnerName || "Partner").slice(0, 30);
   const id = (typeof msg.id === "string" && msg.id) ? msg.id.slice(0, 40) : null;
   if (id && chatIds.has(id)) return;   // already on screen (e.g. via history)
-  addChatMessage(name, text, false, id);
-  if (!chatIsPerceivable()) markChatUnread(name, text);
+  clearPartnerTyping();
+  const quote = sanitiseQuote(msg.quote);
+  addChatMessage(name, text, false, id, (typeof msg.ts === "number" ? msg.ts : now()), quote);
+  if (!chatIsPerceivable()) { markChatUnread(); showMsgBanner(name, text); }
   // Backup-store it too: if the sender's own store failed (e.g. they
   // are on the Pages mirror), our copy still saves the message.
-  if (id) chatStorePost(id, name, text, (typeof msg.ts === "number" ? msg.ts : now()));
+  if (id) chatStorePost(id, name, text, (typeof msg.ts === "number" ? msg.ts : now()), quote);
 }
 
-function addChatMessage(name, text, own, id){
+function formatTime(ts){
+  if (typeof ts !== "number" || !isFinite(ts) || ts <= 0) return "";
+  try { return new Date(ts).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }); }
+  catch(e){ return ""; }
+}
+
+/* ---------- Message replies (WhatsApp-style) ----------
+   Swiping a bubble sideways (~50px, horizontal only — the list
+   itself scrolls vertically) or long-pressing it sets it as the
+   reply target: a quote bar appears above the input. Sending
+   then attaches the quote — target id, sender, snippet ≤120
+   chars — to the message, in the live payload AND in the
+   encrypted history blob, so replies survive reloads exactly
+   like normal messages. Tapping a rendered quote jumps to and
+   flashes the original, if it's in the loaded list. */
+let replyTarget = null;   // { id, name, text } — name is the RAW author name
+function displayAuthor(raw){ return raw && raw === myName ? "You" : (raw || "Partner"); }
+function setReplyTarget(t){
+  replyTarget = { id: t.id || "", name: t.name || "", text: t.text || "" };
+  els.replyWho.textContent = displayAuthor(replyTarget.name);
+  els.replyText.textContent = replyTarget.text;
+  els.replyBar.classList.remove("hidden");
+  els.chatInput.focus();
+}
+function clearReplyTarget(){
+  replyTarget = null;
+  els.replyBar.classList.add("hidden");
+}
+els.replyCancelBtn.addEventListener("click", clearReplyTarget);
+function sanitiseQuote(q){
+  if (!q || typeof q !== "object") return null;
+  const qid = typeof q.qid === "string" ? q.qid.slice(0, 40) : "";
+  const qname = typeof q.qname === "string" ? q.qname.slice(0, 30) : "";
+  const qtext = typeof q.qtext === "string" ? q.qtext.slice(0, 120) : "";
+  if (!qname && !qtext) return null;
+  return { qid: qid, qname: qname, qtext: qtext };
+}
+function findMessageEl(id){
+  if (!id) return null;
+  const kids = els.chatList.children;
+  for (let i = 0; i < kids.length; i++)
+    if (kids[i].dataset && kids[i].dataset.mid === id) return kids[i];
+  return null;
+}
+function jumpToMessage(id){
+  const el = findMessageEl(id);
+  if (!el) return;   // original not in the loaded window — no-op
+  try { el.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+  el.classList.remove("flash");
+  void el.offsetWidth;
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1300);
+}
+function attachReplyGestures(el, target){
+  let sx = 0, sy = 0, dx = 0, active = false, lpTimer = null;
+  const cancelLp = () => { if (lpTimer) { clearTimeout(lpTimer); lpTimer = null; } };
+  el.addEventListener("pointerdown", e => {
+    sx = e.clientX; sy = e.clientY; dx = 0; active = true;
+    cancelLp();
+    lpTimer = setTimeout(() => {
+      lpTimer = null;
+      if (active) {
+        setReplyTarget(target);
+        try { if (navigator.vibrate) navigator.vibrate(10); } catch(err){}
+      }
+    }, 550);
+  });
+  el.addEventListener("pointermove", e => {
+    if (!active) return;
+    dx = e.clientX - sx;
+    const dy = e.clientY - sy;
+    if (Math.abs(dx) > 10 || Math.abs(dy) > 10) cancelLp();
+    if (Math.abs(dx) > Math.abs(dy) && Math.abs(dx) > 6)
+      el.style.transform = "translateX(" + Math.max(-64, Math.min(64, dx)) + "px)";
+  });
+  const end = () => {
+    if (!active) return;
+    active = false;
+    cancelLp();
+    el.style.transform = "";
+    if (Math.abs(dx) >= 50) setReplyTarget(target);
+    dx = 0;
+  };
+  el.addEventListener("pointerup", end);
+  el.addEventListener("pointercancel", end);
+}
+
+function addChatMessage(name, text, own, id, ts, quote){
   if (id) {
     if (chatIds.has(id)) return false;
     chatIds.add(id);
@@ -2176,13 +2810,36 @@ function addChatMessage(name, text, own, id){
   if (empty) empty.remove();
   const div = document.createElement("div");
   div.className = "msg " + (own ? "own" : "partner");
+  if (id) div.dataset.mid = id;
   const who = document.createElement("span");
   who.className = "who";
   who.textContent = own ? "You" : name;
+  div.appendChild(who);
+  if (quote) {
+    const q = document.createElement("span");
+    q.className = "quote";
+    const qw = document.createElement("span");
+    qw.className = "qwho";
+    qw.textContent = displayAuthor(quote.qname);
+    const qt = document.createElement("span");
+    qt.className = "qtext";
+    qt.textContent = quote.qtext;
+    q.appendChild(qw);
+    q.appendChild(qt);
+    q.addEventListener("click", () => jumpToMessage(quote.qid));
+    div.appendChild(q);
+  }
   const body = document.createElement("span");
   body.textContent = text;
-  div.appendChild(who);
   div.appendChild(body);
+  const t = formatTime(ts);
+  if (t) {
+    const time = document.createElement("span");
+    time.className = "mtime";
+    time.textContent = t;
+    div.appendChild(time);
+  }
+  attachReplyGestures(div, { id: id || "", name: name, text: text });
   els.chatList.appendChild(div);
   els.chatList.scrollTop = els.chatList.scrollHeight;
   return true;
@@ -2201,12 +2858,16 @@ function b64decode(str){
   return out;
 }
 
-/* Encrypt one {name, text} blob -> base64(iv + ciphertext). */
-async function chatEncrypt(name, text){
+/* Encrypt one {name, text, quote?} blob -> base64(iv + ciphertext).
+   The quote rides inside the same encrypted blob, so a reply in
+   the 24h history is exactly as private as the message itself. */
+async function chatEncrypt(name, text, quote){
   if (!chatKey) return null;
   try {
     const iv = crypto.getRandomValues(new Uint8Array(12));
-    const data = new TextEncoder().encode(JSON.stringify({ n: name, x: text }));
+    const payload = { n: name, x: text };
+    if (quote) payload.q = { i: quote.qid || "", n: quote.qname || "", x: quote.qtext || "" };
+    const data = new TextEncoder().encode(JSON.stringify(payload));
     const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: iv }, chatKey, data));
     const blob = new Uint8Array(iv.length + ct.length);
     blob.set(iv, 0);
@@ -2222,15 +2883,18 @@ async function chatDecrypt(b64){
     const pt = await crypto.subtle.decrypt(
       { name: "AES-GCM", iv: blob.slice(0, 12) }, chatKey, blob.slice(12));
     const obj = JSON.parse(new TextDecoder().decode(pt));
-    return { name: String(obj.n || ""), text: String(obj.x || "") };
+    let quote = null;
+    if (obj.q && typeof obj.q === "object")
+      quote = sanitiseQuote({ qid: obj.q.i, qname: obj.q.n, qtext: obj.q.x });
+    return { name: String(obj.n || ""), text: String(obj.x || ""), quote: quote };
   } catch(e) { return null; }   // wrong key / corrupt entry -> invisible to us
 }
 
-async function chatStorePost(id, name, text, ts){
+async function chatStorePost(id, name, text, ts, quote){
   if (!roomHashHex || storedIds.has(id)) return;
   storedIds.add(id);   // optimistic: also stops a duplicate backup-post
   try {
-    const enc = await chatEncrypt(name, text);
+    const enc = await chatEncrypt(name, text, quote);
     if (!enc) return;
     await fetch("/api/chat", {
       method: "POST",
@@ -2254,15 +2918,19 @@ async function chatFetchHistory(initial){
       if (chatIds.has(m.id)) continue;
       const dec = await chatDecrypt(m.text);
       if (!dec || !dec.text) continue;
-      fresh.push({ id: m.id, name: dec.name || "Partner", text: dec.text, ts: (typeof m.ts === "number" ? m.ts : 0) });
+      fresh.push({ id: m.id, name: dec.name || "Partner", text: dec.text, ts: (typeof m.ts === "number" ? m.ts : 0), quote: dec.quote || null });
     }
     fresh.sort((a, b) => a.ts - b.ts);
+    let lastFresh = null;
     for (const m of fresh) {
       const own = m.name === myName;
-      const added = addChatMessage(m.name, m.text, own, m.id);
-      if (added && !own && !initial && chatHistoryLoaded && !chatIsPerceivable())
-        markChatUnread(m.name, m.text);
+      const added = addChatMessage(m.name, m.text, own, m.id, m.ts, m.quote);
+      if (added && !own && !initial && chatHistoryLoaded && !chatIsPerceivable()) {
+        markChatUnread();
+        lastFresh = m;
+      }
     }
+    if (lastFresh) showMsgBanner(lastFresh.name, lastFresh.text);
   } catch(e) { /* silent — e.g. the Pages mirror has no /api/chat */ }
   if (initial) chatHistoryLoaded = true;
 }
@@ -2353,15 +3021,15 @@ function onFsChange(){
   const active = fsActive();
   els.fsBtn.querySelector("span:last-child").textContent = active ? "Exit" : "Fullscreen";
   /* Covers every entry/exit path (button, Esc, system back): lock to
-     landscape while fullscreen is up, release it when it ends — and
-     move the one chat panel between its overlay and section homes. */
-  if (active) { lockLandscape(); placeChatForFullscreen(); placeControlsForFullscreen(); pokeChrome(); }
+     landscape while fullscreen is up, release it when it ends.
+     The chat panel never moves — it lives only in its section. */
+  if (active) { lockLandscape(); placeControlsForFullscreen(); placeBannerForFullscreen(); pokeChrome(); }
   else {
     unlockOrientation();
     stopChromeTimer();
     els.stageWrap.classList.remove("chrome-hidden");
-    placeChatForRoom();
     placeControlsForRoom();
+    placeBannerForRoom();
   }
 }
 
@@ -2369,11 +3037,13 @@ function onFsChange(){
    the same node moves inside the stage wrapper on entry and back to
    its home under the cameras on exit. */
 function placeControlsForFullscreen(){
+  els.stageWrap.appendChild(els.reactStrip);
   els.stageWrap.appendChild(els.controlsBar);
 }
 function placeControlsForRoom(){
   try { els.room.insertBefore(els.controlsBar, els.chatPanel); }
   catch(e) { try { els.room.appendChild(els.controlsBar); } catch(e2){} }
+  try { els.room.insertBefore(els.reactStrip, els.controlsBar); } catch(e){}
 }
 
 /* The on-screen way out of fullscreen (Esc / system back also work,
@@ -2385,9 +3055,9 @@ els.fsExitBtn.addEventListener("click", () => {
 });
 
 /* ---------- Fullscreen chrome auto-fade ----------
-   In fullscreen, all chrome (control pill, exit button, glass chat
-   button, rail handle) fades away after ~3s untouched so the movie
-   owns the screen; any tap on the stage wrapper brings it back and
+   In fullscreen, all chrome (control pill, exit button, rail
+   handle) fades away after ~3s untouched so the movie owns the
+   screen; any tap on the stage wrapper brings it back and
    restarts the timer. Outside fullscreen nothing ever fades. */
 let chromeTimer = null;
 function stopChromeTimer(){ if (chromeTimer) { clearTimeout(chromeTimer); chromeTimer = null; } }
@@ -2396,7 +3066,7 @@ function restartChromeTimer(){
   chromeTimer = setTimeout(() => {
     chromeTimer = null;
     if (!fsActive()) return;
-    if (chatOverlayOpen) { restartChromeTimer(); return; }   // don't strand the exit while chatting
+    if (reactStripOpen) { restartChromeTimer(); return; }   // don't fade the chrome from under an open reaction strip
     els.stageWrap.classList.add("chrome-hidden");
   }, 3000);
 }
@@ -2494,8 +3164,10 @@ function applyVolume01(f){
       ytPlayer.setVolume(Math.round(f * 100));
       if (f > 0 && ytPlayer.isMuted && ytPlayer.isMuted()) ytPlayer.unMute();
     } catch(e){}
+    if (f > 0 && ytMutedFallback) { ytMutedFallback = false; updateMutedNotice(); }
   } else if (source.kind === "vimeo" && vmPlayer) {
     try { vmPlayer.setVolume(f); } catch(e){}   // SDK takes 0..1 — the same scale as the swipe
+    if (f > 0 && vmMutedFallback) { vmMutedFallback = false; updateMutedNotice(); }
   } else {
     const v = activeVideoEl();
     if (v) {
@@ -2513,9 +3185,6 @@ function applyVolume01(f){
 let stageDrag = null;   // { kind:'vol'|'bright', startY, height, startVal, active }
 els.stage.addEventListener("pointerdown", e => {
   try {
-    // Taps/drags starting on the glass chat button or the message
-    // preview are theirs — never the start of a swipe.
-    if (e.target && e.target.closest && e.target.closest(".glasschat, .chatprev")) { stageDrag = null; return; }
     const rect = els.stage.getBoundingClientRect();
     if ((e.clientX - rect.left) >= rect.width / 2) {
       const v = currentVolume01();
