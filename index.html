@@ -1181,6 +1181,11 @@ const ICE_SERVERS = [
   { urls: "turns:openrelay.metered.ca:443?transport=tcp", username: "openrelayproject", credential: "openrelayproject" },
 ];
 const PEER_OPTS = { debug: 0, config: { iceServers: ICE_SERVERS } };
+/* Relay-only variant: when a network (e.g. some mobile-data carriers)
+   blocks direct peer-to-peer video, forcing every candidate through
+   TURN over TCP/TLS is the only way the call can still connect. */
+const PEER_OPTS_RELAY = { debug: 0, config: { iceServers: ICE_SERVERS, iceTransportPolicy: "relay" } };
+let peerOpts = PEER_OPTS;   // the opts the next peer claim uses
 
 /* ============================================================
    DEVICE MEMORY — rooms remembered on THIS device (localStorage)
@@ -1396,6 +1401,7 @@ async function enterRoom(name, rid, pass, legacy, role){
   myRole = role || (rec ? rec.role : null);
   pinnedSlot = myRole === "host" ? "a" : (myRole === "guest" ? "b" : null);
   claimAttempts = 0;
+  connectRetried = false; relayRetried = false; peerOpts = PEER_OPTS;   // fresh join = fresh retry budget, direct mode first
   if (claimRetryTimer) { clearTimeout(claimRetryTimer); claimRetryTimer = null; }
   if (role === "host") rememberRoom(rid, pass, name, "host");
 
@@ -1488,7 +1494,7 @@ els.boot.addEventListener("click", revealLanding);   // tap-through failsafe
 
 function tryClaimSlot(slot){
   mySlot = slot;
-  const p = new Peer(baseId + "-" + slot, PEER_OPTS);
+  const p = new Peer(baseId + "-" + slot, peerOpts);
   peer = p;
 
   p.on("open", () => {
@@ -1505,7 +1511,7 @@ function tryClaimSlot(slot){
     wirePeer();
     ensureYtPlayer();   // warm the YouTube player up front, before any load can arrive
     if (slot === "b") connectToPartner();   // second joiner initiates
-    else setStatus("Waiting for your partner…", false);
+    else { setStatus("Waiting for your partner…", false); armConnectWatchdog(); }   // host also retries over relay if nobody can reach it
   });
 
   // Broker socket dropped (network hiccup) — re-register with the same ID.
@@ -1588,7 +1594,7 @@ function wirePeer(){
   peer.on("disconnected", () => { try { peer.reconnect(); } catch(e){} });
 }
 
-let connectWatchdog = null, connectRetried = false;
+let connectWatchdog = null, connectRetried = false, relayRetried = false;
 function connectToPartner(){
   if (!peer || peer.destroyed) return;
   const c = peer.connect(baseId + "-a", { reliable: true });
@@ -1598,19 +1604,41 @@ function connectToPartner(){
   armConnectWatchdog();
 }
 
+/* Drop the current peer and re-register the same seat forcing every
+   candidate through TURN (relay). Used when a network blocks direct
+   peer-to-peer video — e.g. some mobile-data carriers. Runs at most
+   once per room join; the fresh claim re-runs the normal open path,
+   so the guest re-dials automatically. */
+function retryOverRelay(){
+  if (!mySlot) return;
+  peerOpts = PEER_OPTS_RELAY;
+  try { if (peer && !peer.destroyed) peer.destroy(); } catch(e){}
+  peer = null;
+  tryClaimSlot(mySlot);
+}
+
 /* If the data connection hasn't opened in ~12s (strict NAT, sleepy network),
-   retry the connection once and say plainly what to check. The pill still
-   only turns burgundy on a real open — nothing here fakes "Connected". */
+   first retry over TURN relay (the only path left when a carrier blocks
+   direct video), then once more the plain way and say plainly what to
+   check. The pill still only turns burgundy on a real open — nothing here
+   fakes "Connected". */
 function armConnectWatchdog(){
   if (connectWatchdog) clearTimeout(connectWatchdog);
   connectWatchdog = setTimeout(() => {
     connectWatchdog = null;
-    if (connected || connectRetried) return;
+    if (connected) return;
+    if (!relayRetried) {
+      relayRetried = true;
+      setStatus("Direct video blocked on this network — retrying over relay…", false);
+      retryOverRelay();
+      return;
+    }
+    if (connectRetried) return;
     connectRetried = true;
     setStatus(linkMode
       ? "Still trying — check the passkey is right and both phones opened the same link"
       : "Still trying — check both phones use the same code", false);
-    connectToPartner();
+    if (mySlot === "b") connectToPartner();
   }, 12000);
 }
 
