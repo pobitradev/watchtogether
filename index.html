@@ -385,6 +385,90 @@
   .stagewrap:fullscreen.railhidden #railToggle svg,
   .stagewrap:-webkit-full-screen.railhidden #railToggle svg{transform:scaleX(-1)}
 
+  /* ---------- Fullscreen glass chat (owner-requested) ----------
+     Messaging without leaving the movie: a small LIQUID-GLASS
+     button that belongs to the CAMERA RAIL — it sits in the
+     divider between the two camera tiles (the #fsChatDock is a
+     zero-height flex item inserted between the tiles, so the
+     button is centred exactly on the gap), NOT floating loose at
+     a corner of the stage. When the rail is retracted, the dock
+     leaves the strip and falls back to the right edge of the
+     stage wrapper, vertically centred. The button is part of the
+     auto-fading chrome, and exists ONLY in fullscreen — in the
+     normal room layout there is no button on the stage at all. */
+  #fsChatDock{display:none}
+  .stagewrap:fullscreen #fsChatDock,
+  .stagewrap:-webkit-full-screen #fsChatDock{
+    display:block; position:relative; flex:0 0 0px; width:100%; height:0;
+    z-index:13; transition:opacity .35s ease;
+  }
+  .stagewrap:fullscreen #fsChatDock.edgedock,
+  .stagewrap:-webkit-full-screen #fsChatDock.edgedock{
+    position:absolute; right:8px; top:50%; transform:translateY(-50%);
+    width:46px; height:46px; flex:none;
+  }
+  #fsChatBtn{
+    position:absolute; left:50%; top:0; transform:translate(-50%,-50%);
+    width:46px; height:46px; border-radius:50%; cursor:pointer;
+    display:flex; align-items:center; justify-content:center; color:#fff;
+    background:rgba(27,27,27,.48);
+    -webkit-backdrop-filter:blur(12px) saturate(1.55);
+    backdrop-filter:blur(12px) saturate(1.55);
+    border:1px solid rgba(255,255,255,.24);
+    box-shadow:0 4px 18px rgba(0,0,0,.35);
+    transition:transform .15s;
+  }
+  #fsChatBtn:active{transform:translate(-50%,-50%) scale(.92)}
+  .edgedock #fsChatBtn{left:0; top:0; transform:none}
+  .edgedock #fsChatBtn:active{transform:scale(.92)}
+  #fsChatBtn svg{width:21px; height:21px}
+  #fsChatBadge{
+    position:absolute; top:-5px; right:-5px; min-width:19px; height:19px;
+    padding:0 5px; border-radius:999px; pointer-events:none;
+    background:var(--accent-hi); color:#fff; border:1px solid rgba(255,255,255,.35);
+    font-size:10.5px; font-weight:700; line-height:1;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .stagewrap:fullscreen.chrome-hidden #fsChatDock,
+  .stagewrap:-webkit-full-screen.chrome-hidden #fsChatDock{opacity:0; pointer-events:none}
+
+  /* The chat panel's fullscreen presentation: the SAME panel node
+     (same list, input, emoji, replies) moved inside the stage
+     wrapper and shown as a liquid-glass sheet anchored to the
+     RIGHT — the movie stays visible behind it. In the normal
+     layout the panel is the flat Astryx section, as before. */
+  .stagewrap:fullscreen #chatPanel.fspanel,
+  .stagewrap:-webkit-full-screen #chatPanel.fspanel{
+    position:absolute; top:10px; right:10px; bottom:10px; z-index:22;
+    width:min(320px, 80%); margin:0; padding:14px;
+    background:rgba(24,24,24,.55);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);
+    backdrop-filter:blur(18px) saturate(1.6);
+    border:1px solid rgba(255,255,255,.16); border-radius:18px;
+    display:flex; flex-direction:column;
+    animation:chatin .3s ease both;
+  }
+  @media (orientation:portrait){
+    .stagewrap:fullscreen #chatPanel.fspanel,
+    .stagewrap:-webkit-full-screen #chatPanel.fspanel{width:min(340px, 86%)}
+  }
+  @keyframes chatin{from{opacity:0; transform:translateX(14px)} to{opacity:1; transform:translateX(0)}}
+  .stagewrap:fullscreen #chatPanel.fspanel #chatList,
+  .stagewrap:-webkit-full-screen #chatPanel.fspanel #chatList{
+    flex:1 1 auto; max-height:none; min-height:0;
+  }
+  #chatPanel.fspanel .chatrow input,
+  #chatPanel.fspanel .emojipanel,
+  #chatPanel.fspanel .replybar{background:rgba(15,15,15,.55)}
+  /* The panel's close button exists only in its glass presentation. */
+  #chatCloseBtn{
+    display:none; flex:0 0 auto; width:32px; height:32px; border-radius:50%;
+    align-items:center; justify-content:center; color:#fff; cursor:pointer;
+    background:rgba(27,27,27,.5); border:1px solid rgba(255,255,255,.24);
+  }
+  #chatCloseBtn svg{width:15px; height:15px}
+  #chatPanel.fspanel #chatCloseBtn{display:flex}
+
   /* In fullscreen the control bar moves inside the stage wrapper and
      becomes a floating flat pill along the bottom (slight
      translucency only, so it stays legible over the movie). */
@@ -687,21 +771,27 @@
      Appears only while the chat section is NOT on screen: top of
      the page in normal view, top of the stage wrapper in
      fullscreen. Slides down, lives ~4s, slides away — it never
-     stays. Flat Astryx with a burgundy accent edge. */
+     stays. LIQUID GLASS (owner's direction): translucent dark
+     panel + backdrop blur/saturate over whatever is behind it,
+     a subtle light bezel, and white text with a soft shadow, so
+     it floats over the movie without spoiling the picture. */
   .msgbanner{
     position:fixed; top:10px; left:50%; z-index:50;
     width:min(480px, calc(100% - 24px));
     transform:translateX(-50%) translateY(-10px);
-    background:#262626; border:1px solid #3d3d3d; border-left:3px solid var(--accent);
+    background:rgba(27,27,27,.48);
+    -webkit-backdrop-filter:blur(14px) saturate(1.55);
+    backdrop-filter:blur(14px) saturate(1.55);
+    border:1px solid rgba(255,255,255,.20); border-left:3px solid rgba(165,48,71,.85);
     border-radius:12px; padding:10px 14px; cursor:pointer;
-    box-shadow:0 10px 28px rgba(0,0,0,.45);
+    box-shadow:0 10px 28px rgba(0,0,0,.35);
     opacity:0; pointer-events:none;
     transition:opacity .3s ease, transform .3s ease;
   }
   .msgbanner.show{opacity:1; pointer-events:auto; transform:translateX(-50%) translateY(0)}
-  .msgbanner .bwho{display:block; font-size:11.5px; font-weight:700; color:var(--accent-soft); margin-bottom:2px}
+  .msgbanner .bwho{display:block; font-size:11.5px; font-weight:700; color:#eec3cd; text-shadow:0 1px 4px rgba(0,0,0,.6); margin-bottom:2px}
   .msgbanner .btext{
-    display:block; font-size:14px; color:var(--text); line-height:1.4;
+    display:block; font-size:14px; color:#fff; line-height:1.4; text-shadow:0 1px 4px rgba(0,0,0,.6);
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
   }
   .stagewrap:fullscreen .msgbanner,
@@ -745,6 +835,10 @@
       display:flex; flex-direction:column;
     }
     #room #chatPanel #chatList{flex:1 1 auto; max-height:none; min-height:0}
+    /* …but the panel's fullscreen glass presentation outranks the
+       sidebar rule (it is the same node, moved into the stage
+       wrapper): absolute sheet, not a sticky sidebar. */
+    #room #chatPanel.fspanel{position:absolute; height:auto; top:10px; align-self:auto}
   }
 </style>
 </head>
@@ -863,6 +957,7 @@
 
   <button id="fsExitBtn" aria-label="Exit fullscreen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   <button id="railToggle" aria-label="Hide or show the cameras"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 5 16 12 9 19"/></svg></button>
+  <div id="fsChatDock"><button id="fsChatBtn" aria-label="Open chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg><span id="fsChatBadge" class="hidden">0</span></button></div>
   </div>
 
   <div id="reactStrip" class="reactstrip hidden"></div>
@@ -879,6 +974,7 @@
   <div class="chatbar" id="chatPanel">
     <div class="chathead">
       <h3 id="chatHeading">Chat</h3>
+      <button id="chatCloseBtn" aria-label="Close chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="chatList"><div class="emptychat">No messages yet — say hello 👋</div></div>
     <div id="emojiPanel" class="emojipanel hidden"></div>
@@ -938,7 +1034,8 @@ const els = {
   invitePass: $("invitePass"), copyPassBtn: $("copyPassBtn"),
   myRooms: $("myRooms"), myRoomsList: $("myRoomsList"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
-  stageWrap: $("stageWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
+  stageWrap: $("stageWrap"), camStrip: $("camStrip"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
+  fsChatDock: $("fsChatDock"), fsChatBtn: $("fsChatBtn"), fsChatBadge: $("fsChatBadge"), chatCloseBtn: $("chatCloseBtn"),
   controlsBar: $("controlsBar"), fsExitBtn: $("fsExitBtn"), railToggle: $("railToggle"),
   stage: $("stage"), volInd: $("volIndicator"),
   reactBtn: $("reactBtn"), reactStrip: $("reactStrip"), reactFloat: $("reactFloat"),
@@ -979,9 +1076,22 @@ const suppressing = () => now() < suppressUntil;
 function suppress(ms){ suppressUntil = now() + (ms || 900); }
 
 /* ---------- status UI ---------- */
+/* NOTE LOCK: a partner-action note ("Fan paused") owns the pill
+   for ~2.5s. Routine status writes that land while a note is up
+   must NOT overwrite it — the old code let them (worst offenders:
+   deviceFrameStarted's "Connected · in sync" the moment a device
+   stream's first frame landed, and updateMutedNotice() when the
+   autoplay rescue engaged ~2.4s after a remote load/play), and
+   every setStatus also cancelled the note's own restore timer,
+   so in practice the notes never survived long enough to be
+   seen. Now: a routine write during the lock is stashed as
+   pendingStatus (latest wins) and applied when the note expires;
+   connection-critical writes pass force=true and take the pill
+   immediately, clearing the note. */
 let pillNoteTimer = null;
-function setStatus(text, ok, warn){
-  if (pillNoteTimer) { clearTimeout(pillNoteTimer); pillNoteTimer = null; }
+let noteLockUntil = 0;
+let pendingStatus = null;
+function applyStatus(text, ok, warn){
   els.statusText.textContent = text;
   els.statusPill.classList.toggle("ok", !!ok);
   els.statusPill.classList.toggle("warn", !!warn);
@@ -989,23 +1099,37 @@ function setStatus(text, ok, warn){
      state — show the call-app style pulse, not static text. */
   els.statusPill.classList.toggle("connecting", !ok && !warn);
 }
+function setStatus(text, ok, warn, force){
+  if (force) {
+    noteLockUntil = 0;
+    pendingStatus = null;
+    if (pillNoteTimer) { clearTimeout(pillNoteTimer); pillNoteTimer = null; }
+    applyStatus(text, ok, warn);
+    return;
+  }
+  if (now() < noteLockUntil) { pendingStatus = { text: text, ok: !!ok, warn: !!warn }; return; }
+  applyStatus(text, ok, warn);
+}
 /* Partner action notes (Teleparty-style): the pill briefly narrates
    what the partner just did — "Nusrat paused", "Nusrat loaded a
-   video" — then returns to the connection state. The note lives in
-   the pill above the stage, never on the stage itself. */
+   video" — then returns to the connection state. The notes fire in
+   onMessage, on the ARRIVAL of the remote command (never on local
+   player events, which the echo suppression rightly swallows),
+   and the note lock above protects them from routine overwrites.
+   The note lives in the pill above the stage, never on the stage. */
 function pillNote(text){
   if (!connected) return;
-  els.statusText.textContent = text;
-  els.statusPill.classList.add("ok");
-  els.statusPill.classList.remove("warn");
-  els.statusPill.classList.remove("connecting");
+  applyStatus(text, true, false);
+  noteLockUntil = now() + 2500;
   if (pillNoteTimer) clearTimeout(pillNoteTimer);
   pillNoteTimer = setTimeout(() => {
     pillNoteTimer = null;
-    if (ytMutedFallback || vmMutedFallback) updateMutedNotice();
-    else if (connected) setStatus("Connected · in sync", true);
-    else setStatus("Waiting for your partner…", false);
-  }, 2600);
+    noteLockUntil = 0;
+    if (ytMutedFallback || vmMutedFallback) { pendingStatus = null; updateMutedNotice(); }
+    else if (pendingStatus) { const p = pendingStatus; pendingStatus = null; applyStatus(p.text, p.ok, p.warn); }
+    else if (connected) applyStatus("Connected · in sync", true, false);
+    else applyStatus("Waiting for your partner…", false, false);
+  }, 2500);
 }
 function showPartner(){
   els.partnerName.textContent = partnerName ? ("With " + partnerName) : "";
@@ -1528,7 +1652,7 @@ function onPartnerGone(){
   els.remoteVideo.srcObject = null;
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner left. Waiting…";
-  setStatus((goneName ? goneName + " left" : "Partner left") + " — waiting for them to rejoin…", false);
+  setStatus((goneName ? goneName + " left" : "Partner left") + " — waiting for them to rejoin…", false, false, true);
   // Slot b is the dialler: if the partner comes back (e.g. the host
   // reloaded — a waiting host never dials), our retry finds them.
   if (mySlot === "b") scheduleReconnect();
@@ -1565,8 +1689,8 @@ function blockStranger(){
   els.remoteVideo.srcObject = null;
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner's camera will appear here";
-  setStatus("Someone tried to enter — blocked", false, true);
-  setTimeout(() => { if (!connected) setStatus("Waiting for your partner…", false); }, 4000);
+  setStatus("Someone tried to enter — blocked", false, true, true);
+  setTimeout(() => { if (!connected) setStatus("Waiting for your partner…", false, false, true); }, 4000);
 }
 
 function send(obj){
@@ -1587,10 +1711,16 @@ function onMessage(msg){
       // Reply so the first joiner also learns our name, and share our source.
       if (!msg.reply) { send({ t: "hello", name: myName, dev: myDeviceToken, reply: true }); if (source.kind) sendLoad(source, true); }
       break;
-    case "load":
+    case "load": {
+      /* A state-share of the source we already have (sent on
+         connect / hello) is not a fresh load — applyLoad dedupes
+         the reload itself, and the note must not claim the
+         partner "loaded a video" when they merely (re)joined. */
+      const dupState = !!msg.state && sameSourceAsCurrent(msg);
       applyLoad(msg);
-      if (source.kind && source.kind === msg.kind) pillNote((partnerName || "Partner") + " loaded a video");
+      if (!dupState && source.kind && source.kind === msg.kind) pillNote((partnerName || "Partner") + " loaded a video");
       break;
+    }
     case "play":
       applyPlay(msg);
       if (msg.src === source.kind) pillNote((partnerName || "Partner") + " played");
@@ -2479,36 +2609,46 @@ function showReaction(em){
    All rendering uses textContent, never innerHTML, so names and
    text can't inject HTML.
    ============================================================ */
-/* Chat presentation: ONE panel, ONE home — the dedicated chat
-   section of the room layout (the right sidebar on desktop).
-   Nothing chat-related ever appears on or over the stage: in
-   fullscreen there is no chat access at all (leave fullscreen
-   with ✕ to chat). Messages that arrive while the section isn't
-   visible — scrolled away, or while watching fullscreen — are
-   counted silently in the section heading: "Chat (2)". */
+/* Chat presentation: ONE panel, TWO presentations — the
+   dedicated Astryx section of the room layout (the right sidebar
+   on desktop), and — in fullscreen only — a liquid-glass sheet
+   anchored to the right of the stage (see openFsChat in the
+   fullscreen section), so messaging never means leaving the
+   movie. It is the same node, list and input in both places.
+   Messages that arrive while the chat isn't perceivable —
+   scrolled away, or watching fullscreen with the sheet closed —
+   are counted in the section heading ("Chat (2)") and on the
+   fullscreen glass button's badge. */
 let unreadCount = 0;
 let chatSectionVisible = false;
+let fsChatOpen = false;   // the chat panel's glass presentation is up (fullscreen only)
 const chatIds = new Set();     // ids already rendered here
 const storedIds = new Set();   // ids believed to be in the 24h store
 let chatPollTimer = null;
 let chatHistoryLoaded = false;
 
 function chatIsPerceivable(){
-  return !fsActive() && chatSectionVisible;
+  return fsChatOpen || (!fsActive() && chatSectionVisible);
 }
 
 function updateChatHeading(){
   if (partnerTyping) return;   // the typing line owns the heading while it's up
   els.chatHeading.textContent = unreadCount > 0 ? ("Chat (" + unreadCount + ")") : "Chat";
 }
+function syncChatBadge(){
+  els.fsChatBadge.textContent = unreadCount > 9 ? "9+" : String(unreadCount);
+  els.fsChatBadge.classList.toggle("hidden", unreadCount <= 0 || fsChatOpen);
+}
 function markChatUnread(){
   unreadCount++;
   updateChatHeading();
+  syncChatBadge();
 }
 function clearChatUnread(){
   if (!unreadCount) return;
   unreadCount = 0;
   updateChatHeading();
+  syncChatBadge();
 }
 
 /* ---------- Typing indicator ----------
@@ -2559,6 +2699,11 @@ function onViewportChange(){
   try {
     els.room.style.paddingBottom = kbOverlap > 0 ? ((22 + kbOverlap) + "px") : "";
     els.msgBanner.style.top = (10 + (vv.offsetTop || 0)) + "px";
+    /* Fullscreen glass chat: the panel is bottom-anchored inside
+       the stage wrapper, so lift it by exactly the keyboard's
+       overlap — the input row stays visible above the keyboard
+       without the panel fighting the viewport handling. */
+    if (fsChatOpen) els.chatPanel.style.bottom = (10 + kbOverlap) + "px";
   } catch(e){}
   if (kbOverlap > 0 && document.activeElement === els.chatInput) {
     try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){}
@@ -2586,8 +2731,9 @@ els.chatInput.addEventListener("focus", clearChatUnread);
    the fullscreen stage wrapper) with the sender's name and the
    message. ~4 seconds, then it slides away. A newer message
    replaces the content and resets the timer — never stacked.
-   Tapping it dismisses it and, in normal view, scrolls to the
-   chat section. It never appears while the chat is visible. */
+   Tapping it dismisses it and takes you to the chat: a scroll
+   in normal view, the glass sheet in fullscreen. It never
+   appears while the chat is visible. */
 let bannerTimer = null;
 function showMsgBanner(name, text){
   els.bannerWho.textContent = name;
@@ -2603,7 +2749,8 @@ function hideMsgBanner(){
 els.msgBanner.addEventListener("click", () => {
   hideMsgBanner();
   clearChatUnread();
-  if (!fsActive()) {
+  if (fsActive()) openFsChat();
+  else {
     try { els.chatPanel.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){}
   }
 });
@@ -3022,12 +3169,15 @@ function onFsChange(){
   els.fsBtn.querySelector("span:last-child").textContent = active ? "Exit" : "Fullscreen";
   /* Covers every entry/exit path (button, Esc, system back): lock to
      landscape while fullscreen is up, release it when it ends.
-     The chat panel never moves — it lives only in its section. */
-  if (active) { lockLandscape(); placeControlsForFullscreen(); placeBannerForFullscreen(); pokeChrome(); }
+     Entering also docks the glass chat button into the camera
+     rail; leaving closes the glass chat sheet first, so the panel
+     is home before the controls move back around it. */
+  if (active) { lockLandscape(); placeControlsForFullscreen(); placeBannerForFullscreen(); placeFsChatBtn(); pokeChrome(); }
   else {
     unlockOrientation();
     stopChromeTimer();
     els.stageWrap.classList.remove("chrome-hidden");
+    closeFsChat();
     placeControlsForRoom();
     placeBannerForRoom();
   }
@@ -3066,7 +3216,7 @@ function restartChromeTimer(){
   chromeTimer = setTimeout(() => {
     chromeTimer = null;
     if (!fsActive()) return;
-    if (reactStripOpen) { restartChromeTimer(); return; }   // don't fade the chrome from under an open reaction strip
+    if (reactStripOpen || fsChatOpen) { restartChromeTimer(); return; }   // don't fade the chrome from under an open reaction strip or the glass chat sheet
     els.stageWrap.classList.add("chrome-hidden");
   }, 3000);
 }
@@ -3088,8 +3238,63 @@ let railCollapsed = false;
 els.railToggle.addEventListener("click", () => {
   railCollapsed = !railCollapsed;
   els.stageWrap.classList.toggle("railhidden", railCollapsed);
+  placeFsChatBtn();   // the chat button follows the rail: divider dock, or the edge fallback
   pokeChrome();
 });
+/* ---------- Fullscreen glass chat ----------
+   The button's home is the CAMERA RAIL: placeFsChatBtn slides
+   its zero-height dock between the two camera tiles, so the
+   glass button sits centred exactly on the rail's divider — a
+   fixed, deliberate spot, not a stray float over the movie.
+   When the rail is retracted there is no divider to belong to,
+   so the dock moves out to the stage wrapper's right edge,
+   vertically centred. The button only ever renders in
+   fullscreen (CSS) and fades with the rest of the chrome.
+   Tapping it presents the SAME chat panel as a liquid-glass
+   sheet on the right of the stage; closing (✕, the button
+   again, or leaving fullscreen) sends the panel back to its
+   section and returns focus to the movie. */
+function placeFsChatBtn(){
+  if (railCollapsed) {
+    els.fsChatDock.classList.add("edgedock");
+    els.stageWrap.appendChild(els.fsChatDock);
+  } else {
+    els.fsChatDock.classList.remove("edgedock");
+    const rw = els.camStrip.querySelector("#remoteWrap");
+    if (rw) rw.after(els.fsChatDock);
+    else els.camStrip.appendChild(els.fsChatDock);
+  }
+}
+function placeChatForRoom(){
+  const sb = document.querySelector(".srcbar");
+  try {
+    if (sb) els.room.insertBefore(els.chatPanel, sb);
+    else els.room.appendChild(els.chatPanel);
+  } catch(e){}
+}
+function openFsChat(){
+  if (!fsActive() || fsChatOpen) return;
+  fsChatOpen = true;
+  els.stageWrap.appendChild(els.chatPanel);
+  els.chatPanel.classList.add("fspanel");
+  els.chatPanel.style.bottom = (10 + kbOverlap) + "px";   // start clear of the keyboard, if it's up
+  clearChatUnread();
+  syncChatBadge();
+  pokeChrome();
+  els.chatInput.focus();
+}
+function closeFsChat(){
+  if (!fsChatOpen) return;
+  fsChatOpen = false;
+  els.chatPanel.classList.remove("fspanel");
+  els.chatPanel.style.bottom = "";
+  setEmojiPanel(false);
+  placeChatForRoom();
+  syncChatBadge();
+  pokeChrome();
+}
+els.fsChatBtn.addEventListener("click", () => { if (fsChatOpen) closeFsChat(); else openFsChat(); });
+els.chatCloseBtn.addEventListener("click", closeFsChat);
 document.addEventListener("fullscreenchange", onFsChange);
 document.addEventListener("webkitfullscreenchange", onFsChange);
 
