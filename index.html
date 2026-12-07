@@ -29,6 +29,8 @@
     --accent-soft:#d29aa7;     /* light burgundy tint — accent text on dark */
     --ok:#a53047;              /* connected / in-sync = burgundy here, never green */
     --warn:#dfa63f;            /* muted amber — warnings */
+    --good:#3fb96f;            /* status-pill green: Connected */
+    --bad:#e5484d;             /* status-pill red: not connected */
     --danger:#e58e7e;          /* light muted red — errors, clearly lighter than the accent */
     --radius:20px;
     --shadow:none;
@@ -224,8 +226,12 @@
     transition:border-color .4s, color .4s;
   }
   .pill .dot{width:9px;height:9px;border-radius:50%;background:var(--warn)}
-  .pill.ok{color:var(--text); border-color:rgba(165,48,71,.55)}
-  .pill.ok .dot{background:var(--ok)}
+  /* Connection state colours (owner's order): Connected = green
+     text + dot, not connected = red, connecting/waiting = yellow. */
+  .pill.ok{color:var(--good); border-color:rgba(63,185,111,.55)}
+  .pill.ok .dot{background:var(--good)}
+  .pill.bad{color:var(--bad); border-color:rgba(229,72,77,.5)}
+  .pill.bad .dot{background:var(--bad)}
   /* Warning state (e.g. the blocked-stranger notice): muted amber,
      clearly distinct from the burgundy accent. */
   .pill.warn{color:#e6c07a; border-color:rgba(223,166,63,.45)}
@@ -235,6 +241,7 @@
      call app. (The global reduced-motion rule stills this.) */
   @keyframes dotpulse{0%,100%{transform:scale(1); opacity:1}50%{transform:scale(1.55); opacity:.5}}
   @keyframes pillpulse{0%,100%{border-color:var(--border)}50%{border-color:rgba(165,48,71,.6)}}
+  .pill.connecting{color:var(--warn)}
   .pill.connecting .dot{animation:dotpulse 1.1s ease-in-out infinite}
   .pill.connecting{animation:pillpulse 2.2s ease-in-out infinite}
   .spacer{flex:1}
@@ -268,12 +275,17 @@
   .stage .empty p{font-size:15px; line-height:1.55; max-width:420px}
 
   /* camera strip — lives BELOW the stage so the two faces
-     never cover the movie while it plays */
+     never cover the movie while it plays. Each tile is sized
+     by the stream it carries (see fitCamTile): a portrait phone
+     camera gets a narrow tile so the face stays in frame instead
+     of being cover-cropped into a wide strip showing only a wall.
+     Desktop gets a taller strip so faces are actually visible. */
   .camstrip{
     display:flex; gap:10px; margin-top:12px; height:132px;
   }
+  @media (min-width:1024px){ .camstrip{height:200px} }
   #remoteWrap{
-    position:relative; flex:1 1 0; min-width:0; height:100%;
+    position:relative; flex:0 0 auto; min-width:0; height:100%; aspect-ratio:16/9; max-width:70%;
     border-radius:14px; overflow:hidden; background:#000;
     border:1px solid var(--border-strong);
   }
@@ -283,7 +295,7 @@
     color:var(--muted); font-size:12.5px; text-align:center; padding:8px; background:var(--bg2);
   }
   #localWrap{
-    position:relative; flex:0 0 30%; max-width:180px; height:100%;
+    position:relative; flex:0 0 auto; height:100%; aspect-ratio:4/3; max-width:180px;
     border-radius:14px; overflow:hidden; background:#000;
     border:1px solid var(--border);
   }
@@ -893,7 +905,7 @@
         <li>Both of you open this page, type the <b>same room code</b>, and the call connects by itself.</li>
         <li>Or tap <b>“Create a room”</b>: you get a Meet-style <b>invite link</b> plus a <b>passkey</b>. Send the link to your friend and share the passkey separately — the link alone can't connect anyone.</li>
         <li>If the page reloads, you rejoin your room automatically — and you keep your own seat (host stays host). Rooms you create or join are also remembered under <b>“Your rooms on this device”</b>, passkey included, so you can re-enter even after closing the tab. Clearing browser data forgets them.</li>
-        <li>Paste a <b>YouTube</b> or <b>Vimeo</b> link, or a <b>direct video link</b> (.mp4 etc.) — play, pause and seek stay in sync on both sides. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) also load on both screens, but each of you presses play — those players don't allow sync controls, and private Facebook videos/reels may not play here at all.</li>
+        <li>Paste a <b>YouTube</b> or <b>Vimeo</b> link, or a <b>direct video link</b> (.mp4, .m3u8 streams etc.) — play, pause and seek stay in sync on both sides. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) also load on both screens, but each of you presses play — those players don't allow sync controls, and private Facebook videos/reels may not play here at all.</li>
         <li>Or tap <b>“From my device”</b> and pick a movie stored on your phone: it is <b>never uploaded</b> — it streams live from your phone to your partner, so its clarity depends on your upload speed.</li>
         <li>Needs internet on both sides. If the call can't connect (strict network), leaving and rejoining usually fixes it.</li>
         <li>Netflix / other apps can't be embedded — that's a browser rule, not a choice.</li>
@@ -994,7 +1006,7 @@
 
   <div class="srcbar">
     <h3>Watch something</h3>
-    <p>Paste a link — what works: <b>YouTube</b> and <b>Vimeo</b> stay in perfect sync (play, pause, seek on both screens); a <b>direct video file</b> (.mp4, .webm, .mov…) syncs too. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) load on both screens, but each of you presses play — their players don't allow sync controls, and private Facebook videos or profile reels may refuse to play here at all. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
+    <p>Paste a link — what works: <b>YouTube</b> and <b>Vimeo</b> stay in perfect sync (play, pause, seek on both screens); a <b>direct video file</b> (.mp4, .webm, .mov…) or <b>.m3u8 stream</b> syncs too. <b>TikTok</b>, <b>public Facebook videos</b> and <b>Google Drive</b> files (shared “Anyone with the link”) load on both screens, but each of you presses play — their players don't allow sync controls, and private Facebook videos or profile reels may refuse to play here at all. Or play a movie stored on this device — it streams live to your partner and is never uploaded anywhere.</p>
     <div id="nowPlaying" class="nowplaying hidden"></div>
     <div class="srcrow">
       <input id="srcInput" type="url" inputmode="url" placeholder="Paste a YouTube, Vimeo, TikTok, Facebook, Drive or video link…">
@@ -1034,7 +1046,7 @@ const els = {
   invitePass: $("invitePass"), copyPassBtn: $("copyPassBtn"),
   myRooms: $("myRooms"), myRoomsList: $("myRoomsList"),
   statusPill: $("statusPill"), statusText: $("statusText"), partnerName: $("partnerName"),
-  stageWrap: $("stageWrap"), camStrip: $("camStrip"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
+  stageWrap: $("stageWrap"), camStrip: $("camStrip"), remoteWrap: $("remoteWrap"), localWrap: $("localWrap"), remoteLabel: $("remoteLabel"), fsBtn: $("fsBtn"),
   fsChatDock: $("fsChatDock"), fsChatBtn: $("fsChatBtn"), fsChatBadge: $("fsChatBadge"), chatCloseBtn: $("chatCloseBtn"),
   controlsBar: $("controlsBar"), fsExitBtn: $("fsExitBtn"), railToggle: $("railToggle"),
   stage: $("stage"), volInd: $("volIndicator"),
@@ -1091,24 +1103,26 @@ function suppress(ms){ suppressUntil = now() + (ms || 900); }
 let pillNoteTimer = null;
 let noteLockUntil = 0;
 let pendingStatus = null;
-function applyStatus(text, ok, warn){
+function applyStatus(text, ok, warn, bad){
   els.statusText.textContent = text;
   els.statusPill.classList.toggle("ok", !!ok);
   els.statusPill.classList.toggle("warn", !!warn);
+  els.statusPill.classList.toggle("bad", !!bad);
   /* Any non-connected state in the room is a waiting/connecting
-     state — show the call-app style pulse, not static text. */
-  els.statusPill.classList.toggle("connecting", !ok && !warn);
+     state — show the call-app style pulse, not static text.
+     A failed state (bad) is red and does not pulse. */
+  els.statusPill.classList.toggle("connecting", !ok && !warn && !bad);
 }
-function setStatus(text, ok, warn, force){
+function setStatus(text, ok, warn, force, bad){
   if (force) {
     noteLockUntil = 0;
     pendingStatus = null;
     if (pillNoteTimer) { clearTimeout(pillNoteTimer); pillNoteTimer = null; }
-    applyStatus(text, ok, warn);
+    applyStatus(text, ok, warn, bad);
     return;
   }
-  if (now() < noteLockUntil) { pendingStatus = { text: text, ok: !!ok, warn: !!warn }; return; }
-  applyStatus(text, ok, warn);
+  if (now() < noteLockUntil) { pendingStatus = { text: text, ok: !!ok, warn: !!warn, bad: !!bad }; return; }
+  applyStatus(text, ok, warn, bad);
 }
 /* Partner action notes (Teleparty-style): the pill briefly narrates
    what the partner just did — "Nusrat paused", "Nusrat loaded a
@@ -1126,7 +1140,7 @@ function pillNote(text){
     pillNoteTimer = null;
     noteLockUntil = 0;
     if (ytMutedFallback || vmMutedFallback) { pendingStatus = null; updateMutedNotice(); }
-    else if (pendingStatus) { const p = pendingStatus; pendingStatus = null; applyStatus(p.text, p.ok, p.warn); }
+    else if (pendingStatus) { const p = pendingStatus; pendingStatus = null; applyStatus(p.text, p.ok, p.warn, p.bad); }
     else if (connected) applyStatus("Connected · in sync", true, false);
     else applyStatus("Waiting for your partner…", false, false);
   }, 2500);
@@ -1399,6 +1413,7 @@ async function enterRoom(name, rid, pass, legacy, role){
     return;
   }
   els.localVideo.srcObject = localStream;
+  fitCamTile(els.localVideo, els.localWrap, "4/3");
 
   /* Remember for reload-rejoin. sessionStorage: survives a reload
      in this tab, forgotten when the tab closes. The room itself
@@ -1636,10 +1651,28 @@ function wireCall(mc){
   mc.on("stream", remoteStream => {
     els.remoteVideo.srcObject = remoteStream;
     els.remoteWaiting.classList.add("hidden");
+    fitCamTile(els.remoteVideo, els.remoteWrap, "16/9");
   });
   mc.on("close", onPartnerGone);
   mc.on("error", () => {});
 }
+
+/* Camera tiles follow the stream's real shape: a portrait phone
+   camera gets a narrow tile (face fully visible) instead of being
+   cover-cropped into a wide strip that shows only a wall. The
+   inline ratio is cleared in fullscreen, where the rail's own
+   3/4 rule governs, and re-applied on exit. */
+function fitCamTile(video, wrap, fallback){
+  if (!video || !wrap) return;
+  if (fsActive()) return;
+  const w = video.videoWidth || 0, h = video.videoHeight || 0;
+  if (w > 0 && h > 0) {
+    const r = Math.min(2.4, Math.max(0.45, w / h));
+    wrap.style.aspectRatio = String(r);
+  } else if (fallback) wrap.style.aspectRatio = fallback;
+}
+els.remoteVideo.addEventListener("loadedmetadata", () => fitCamTile(els.remoteVideo, els.remoteWrap, "16/9"));
+els.localVideo.addEventListener("loadedmetadata", () => fitCamTile(els.localVideo, els.localWrap, "4/3"));
 
 function onPartnerGone(){
   if (!connected) return;
@@ -1650,9 +1683,10 @@ function onPartnerGone(){
   clearPartnerTyping();
   partnerName = ""; showPartner();
   els.remoteVideo.srcObject = null;
+  els.remoteWrap.style.aspectRatio = "";
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner left. Waiting…";
-  setStatus((goneName ? goneName + " left" : "Partner left") + " — waiting for them to rejoin…", false, false, true);
+  setStatus((goneName ? goneName + " left" : "Partner left") + " — waiting for them to rejoin…", false, false, true, true);
   // Slot b is the dialler: if the partner comes back (e.g. the host
   // reloaded — a waiting host never dials), our retry finds them.
   if (mySlot === "b") scheduleReconnect();
@@ -1687,6 +1721,7 @@ function blockStranger(){
   try { if (conn) conn.close(); } catch(e){}
   try { if (call) call.close(); } catch(e){}
   els.remoteVideo.srcObject = null;
+  els.remoteWrap.style.aspectRatio = "";
   els.remoteWaiting.classList.remove("hidden");
   els.remoteWaiting.textContent = "Partner's camera will appear here";
   setStatus("Someone tried to enter — blocked", false, true, true);
@@ -1967,7 +2002,43 @@ function refreshVmTitle(){
   } catch(e){}
 }
 
+/* Direct-file playback: plain files play natively; .m3u8 streams
+   play through hls.js (adaptive quality) on browsers without
+   native HLS, or natively on Safari. The same <video> element
+   stays in place, so play/pause/seek sync is untouched. */
+let hlsInst = null;
+function destroyHls(){ if (hlsInst) { try { hlsInst.destroy(); } catch(e){} hlsInst = null; } }
+function loadHlsLib(){
+  return new Promise((resolve, reject) => {
+    if (window.Hls) return resolve();
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js";
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error("hls load failed"));
+    document.head.appendChild(s);
+  });
+}
+function playFileUrl(url){
+  destroyHls();
+  const clean = String(url || "").split("?")[0].split("#")[0].toLowerCase();
+  if (clean.endsWith(".m3u8")) {
+    const attach = () => {
+      if (window.Hls && Hls.isSupported()) {
+        hlsInst = new Hls({ maxBufferLength: 30 });
+        hlsInst.loadSource(url);
+        hlsInst.attachMedia(els.fileVideo);
+      } else { els.fileVideo.src = url; els.fileVideo.load(); }
+    };
+    if (window.Hls || els.fileVideo.canPlayType("application/vnd.apple.mpegurl")) attach();
+    else loadHlsLib().then(attach).catch(() => { els.fileVideo.src = url; els.fileVideo.load(); });
+    return;
+  }
+  els.fileVideo.src = url;
+  els.fileVideo.load();
+}
+
 function setSource(src){
+  destroyHls();   // a previous .m3u8 stream must not keep playing under the new source
   const wasDeviceHost = source.kind === "device" && source.host;
   source = src;
   nowPlayingLabel = sourceKindLabel(src);
@@ -1988,8 +2059,7 @@ function setSource(src){
     if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch(e){} }
     els.fileVideo.classList.remove("hidden");
     suppress();
-    els.fileVideo.src = src.url;
-    els.fileVideo.load();
+    playFileUrl(src.url);
   } else if (src.kind === "device") {
     els.ytHolder.classList.add("hidden");
     if (ytPlayer && ytPlayer.pauseVideo) { try { ytPlayer.pauseVideo(); } catch(e){} }
@@ -1999,8 +2069,7 @@ function setSource(src){
       els.deviceVideo.classList.add("hidden");
       els.fileVideo.classList.remove("hidden");
       suppress();
-      els.fileVideo.src = src.url;
-      els.fileVideo.load();
+      playFileUrl(src.url);
     } else {
       // Partner is hosting from their device — I just watch their stream.
       if (!els.fileVideo.paused) els.fileVideo.pause();
@@ -2705,9 +2774,12 @@ function onViewportChange(){
        without the panel fighting the viewport handling. */
     if (fsChatOpen) els.chatPanel.style.bottom = (10 + kbOverlap) + "px";
   } catch(e){}
-  if (kbOverlap > 0 && document.activeElement === els.chatInput) {
-    try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){}
-  }
+  /* Viewport changes NEVER move the page scroll: an earlier
+     version called chatInput.scrollIntoView() here whenever the
+     visual viewport scrolled while the chat input held focus,
+     so scrolling the page yanked it back up. The input is only
+     brought into view from its focus handler, and only while a
+     keyboard is actually open (kbOverlap > 0). */
 }
 if (window.visualViewport) {
   window.visualViewport.addEventListener("resize", onViewportChange);
@@ -2715,10 +2787,13 @@ if (window.visualViewport) {
 }
 els.chatInput.addEventListener("focus", () => {
   // Let the keyboard finish its opening animation, then settle
-  // the input row into view just above it.
+  // the input row into view just above it — but ONLY when a
+  // keyboard is actually open. On desktop there is no keyboard,
+  // and an unconditional scrollIntoView here yanked the page
+  // whenever the input held focus and the user scrolled.
   setTimeout(() => {
     onViewportChange();
-    try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){}
+    if (kbOverlap > 0) { try { els.chatInput.scrollIntoView({ block: "end" }); } catch(e){} }
   }, 350);
 });
 els.chatSendBtn.addEventListener("pointerdown", e => { e.preventDefault(); });   // a Send tap must not blur the input / drop the keyboard
@@ -2801,7 +2876,7 @@ for (const em of EMOJIS) {
 }
 els.emojiBtn.addEventListener("click", () => {
   setEmojiPanel(!emojiOpen);
-  els.chatInput.focus();
+  els.chatInput.focus({ preventScroll: true });
 });
 function insertEmoji(em){
   const input = els.chatInput;
@@ -2811,7 +2886,7 @@ function insertEmoji(em){
   const after = input.value.slice(end);
   input.value = (before + em + after).slice(0, 500);   // the input's own cap, enforced for programmatic inserts too
   const pos = Math.min(before.length + em.length, input.value.length);
-  input.focus();
+  input.focus({ preventScroll: true });
   try { input.setSelectionRange(pos, pos); } catch(e){}
 }
 
@@ -2843,7 +2918,7 @@ function sendChat(){
     setTimeout(() => { els.chatInput.placeholder = "Type a message…"; }, 3000);
   }
   els.chatInput.value = "";
-  els.chatInput.focus();
+  els.chatInput.focus({ preventScroll: true });
 }
 
 function receiveChat(msg){
@@ -2883,7 +2958,7 @@ function setReplyTarget(t){
   els.replyWho.textContent = displayAuthor(replyTarget.name);
   els.replyText.textContent = replyTarget.text;
   els.replyBar.classList.remove("hidden");
-  els.chatInput.focus();
+  els.chatInput.focus({ preventScroll: true });
 }
 function clearReplyTarget(){
   replyTarget = null;
@@ -3172,7 +3247,12 @@ function onFsChange(){
      Entering also docks the glass chat button into the camera
      rail; leaving closes the glass chat sheet first, so the panel
      is home before the controls move back around it. */
-  if (active) { lockLandscape(); placeControlsForFullscreen(); placeBannerForFullscreen(); placeFsChatBtn(); pokeChrome(); }
+  if (active) {
+    /* Fullscreen rail owns the tile shape (3/4) — drop the
+       inline stream-fit ratio while fullscreen is up. */
+    els.remoteWrap.style.aspectRatio = "";
+    els.localWrap.style.aspectRatio = "";
+    lockLandscape(); placeControlsForFullscreen(); placeBannerForFullscreen(); placeFsChatBtn(); pokeChrome(); }
   else {
     unlockOrientation();
     stopChromeTimer();
@@ -3180,6 +3260,8 @@ function onFsChange(){
     closeFsChat();
     placeControlsForRoom();
     placeBannerForRoom();
+    fitCamTile(els.remoteVideo, els.remoteWrap, "16/9");
+    fitCamTile(els.localVideo, els.localWrap, "4/3");
   }
 }
 
@@ -3281,7 +3363,7 @@ function openFsChat(){
   clearChatUnread();
   syncChatBadge();
   pokeChrome();
-  els.chatInput.focus();
+  els.chatInput.focus({ preventScroll: true });
 }
 function closeFsChat(){
   if (!fsChatOpen) return;
@@ -3425,7 +3507,7 @@ async function copyText(text, btn, label){
     ta.style.position = "fixed";
     ta.style.opacity = "0";
     document.body.appendChild(ta);
-    ta.focus();
+    ta.focus({ preventScroll: true });
     ta.select();
     try { ok = document.execCommand("copy"); } catch(e){}
     ta.remove();
